@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>BJÖRN — Tu Guerrero Vikingo</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Crimson+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#0d0a05;--deep:#13100a;--wood:#1e1408;--bark:#2a1c0a;
+  --amber:#c97c1a;--gold:#e8a825;--flame:#ff5e00;--ember:#ff8c00;
+  --ice:#7ecfff;--rune:#a3ffd6;--steel:#8899aa;
+  --text:#f0e6c8;--muted:#8a7755;--border:rgba(200,160,60,0.25);
+  --pw:min(160px,44vw);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:'Crimson Text',Georgia,serif;background:var(--night);color:var(--text);overflow-x:hidden}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.07) 3px,rgba(0,0,0,.07) 4px);pointer-events:none;z-index:9999}
+/* scrollbar */
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:var(--night)}::-webkit-scrollbar-thumb{background:rgba(200,160,60,.3);border-radius:2px}
+
+/* ══ FIRE BG ═══════════════════════ */
+#fire-bg{position:fixed;bottom:0;left:0;right:0;height:180px;pointer-events:none;z-index:0;overflow:hidden}
+@keyframes fire-flicker{0%{transform:scaleX(1) scaleY(1)}100%{transform:scaleX(1.4) scaleY(1.3) skewX(6deg)}}
+
+/* ══ SCREENS ════════════════════════ */
+.screen{display:none;position:fixed;inset:0;z-index:100;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;overflow-y:auto}
+.screen.active{display:flex}
+
+/* ══ LOGIN ══════════════════════════ */
+#login-screen{background:radial-gradient(ellipse at 50% 90%,#2a1200 0%,#0d0a05 55%)}
+.login-runes{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.rune-char{position:absolute;font-size:clamp(1rem,3vw,1.8rem);color:rgba(200,160,60,.1);font-family:'Cinzel',serif;animation:rune-drift linear infinite}
+@keyframes rune-drift{0%{transform:translateY(110vh) rotate(0);opacity:0}10%{opacity:1}90%{opacity:.4}100%{transform:translateY(-10vh) rotate(360deg);opacity:0}}
+.login-emblem{width:clamp(80px,28vw,140px);height:clamp(80px,28vw,140px);margin-bottom:1.5rem;filter:drop-shadow(0 0 30px rgba(233,168,37,.6));animation:emblem-in .9s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes emblem-in{from{transform:scale(0) rotate(-180deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.login-title{font-family:'Cinzel',serif;font-size:clamp(2rem,9vw,4rem);font-weight:900;color:var(--gold);letter-spacing:.15em;text-shadow:0 0 40px rgba(233,168,37,.8),0 2px 0 #5a3a00;animation:title-in .7s .2s both;text-align:center}
+@keyframes title-in{from{opacity:0;letter-spacing:.5em}to{opacity:1;letter-spacing:.15em}}
+.login-sub{font-size:clamp(.75rem,2.5vw,1rem);color:var(--amber);letter-spacing:.25em;text-transform:uppercase;margin-top:.3rem;animation:fi .8s .6s both;text-align:center}
+.login-by{font-size:.75rem;color:var(--muted);letter-spacing:.08em;margin-top:.3rem;text-align:center;animation:fi 1s .9s both}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+.login-card{background:linear-gradient(135deg,rgba(30,20,8,.97),rgba(18,12,4,.97));border:1px solid var(--border);border-radius:16px;padding:2rem;width:100%;max-width:380px;margin-top:1.5rem;box-shadow:0 0 60px rgba(0,0,0,.6);animation:fi .6s 1s both}
+.login-tabs{display:flex;gap:0;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:1.5rem}
+.login-tab{flex:1;padding:.7rem;background:none;border:none;color:var(--muted);font-family:'Cinzel',serif;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:all .2s}
+.login-tab.active{background:linear-gradient(135deg,rgba(233,168,37,.15),rgba(42,28,10,.8));color:var(--gold)}
+.field-label{display:block;font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;color:var(--amber);margin-bottom:.4rem;margin-top:.9rem}
+.field-input{width:100%;background:rgba(13,8,2,.8);border:1px solid var(--border);border-radius:8px;padding:.75rem 1rem;color:var(--text);font-family:'Crimson Text',serif;font-size:.95rem;outline:none;transition:border-color .3s,box-shadow .3s}
+.field-input:focus{border-color:var(--gold);box-shadow:0 0 15px rgba(233,168,37,.2)}
+.field-input::placeholder{color:var(--muted);opacity:.6}
+.btn-viking-full{width:100%;padding:.9rem;background:linear-gradient(135deg,var(--flame),var(--gold));border:none;border-radius:10px;color:var(--night);font-family:'Cinzel',serif;font-weight:700;font-size:.9rem;letter-spacing:.08em;cursor:pointer;transition:all .2s;box-shadow:0 4px 0 #5a2000,0 0 25px rgba(255,100,0,.3);margin-top:1.2rem}
+.btn-viking-full:hover{transform:translateY(-2px);box-shadow:0 6px 0 #5a2000,0 0 35px rgba(255,100,0,.4)}
+.btn-viking-full:active{transform:translateY(2px);box-shadow:0 2px 0 #5a2000}
+.login-error{color:#ff8080;font-size:.82rem;text-align:center;margin-top:.6rem;min-height:1.2rem}
+.demo-hint{text-align:center;font-size:.72rem;color:var(--muted);margin-top:.8rem;line-height:1.6;font-style:italic}
+
+/* ══ GREETING ═══════════════════════ */
+#greeting-screen{background:linear-gradient(180deg,#0d0a05 0%,#13100a 40%,#1e1408 100%)}
+.scene-moon{position:absolute;top:8%;left:50%;transform:translateX(-50%);width:75px;height:75px;border-radius:50%;background:radial-gradient(circle,#fff8e1 30%,#e8c840 70%,#c97c1a 100%);box-shadow:0 0 60px rgba(233,168,37,.6),0 0 120px rgba(233,168,37,.2);animation:moon-glow 4s ease-in-out infinite}
+@keyframes moon-glow{0%,100%{box-shadow:0 0 60px rgba(233,168,37,.6),0 0 120px rgba(233,168,37,.2)}50%{box-shadow:0 0 80px rgba(233,168,37,.9),0 0 150px rgba(233,168,37,.3)}}
+.scene-stars{position:absolute;inset:0}
+.star{position:absolute;background:white;border-radius:50%;animation:twinkle ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.15}}
+.greeting-pet{position:relative;z-index:10;animation:pet-enter .8s cubic-bezier(.34,1.2,.64,1) both;margin-bottom:1.2rem}
+.greeting-pet svg{width:min(210px,56vw);height:min(210px,56vw);filter:drop-shadow(0 0 30px rgba(233,168,37,.4))}
+@keyframes pet-enter{from{transform:translateY(60px) scale(.7);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+.speech-bubble{position:relative;background:linear-gradient(135deg,#2a1c0a,#1a1005);border:2px solid var(--gold);border-radius:16px;padding:1.1rem 1.3rem;max-width:min(320px,85vw);margin-bottom:1.4rem;animation:bubble-in .5s .5s cubic-bezier(.34,1.4,.64,1) both;z-index:10}
+@keyframes bubble-in{from{transform:scale(.7) translateY(20px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.speech-bubble::after{content:'';position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);border:7px solid transparent;border-top-color:var(--gold)}
+.speech-bubble::before{content:'';position:absolute;bottom:-11px;left:50%;transform:translateX(-50%);border:7px solid transparent;border-top-color:#2a1c0a;z-index:1}
+.bubble-name{font-family:'Cinzel',serif;font-weight:700;font-size:.9rem;color:var(--gold);margin-bottom:.4rem}
+.bubble-text{font-size:1rem;line-height:1.5;color:var(--text);min-height:2.8em}
+.bubble-cursor{display:inline-block;width:2px;height:1em;background:var(--gold);margin-left:2px;vertical-align:bottom;animation:blink .8s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.enter-btn{font-family:'Cinzel',serif;font-weight:700;font-size:.95rem;letter-spacing:.1em;color:var(--night);background:linear-gradient(135deg,var(--gold),var(--amber));border:none;border-radius:10px;padding:.85rem 2.2rem;cursor:pointer;box-shadow:0 0 30px rgba(233,168,37,.4),0 4px 0 #5a3a00;transition:all .2s;opacity:0;animation:fi .4s 1.8s forwards;z-index:10}
+.enter-btn:hover{transform:translateY(-2px);box-shadow:0 0 40px rgba(233,168,37,.6),0 6px 0 #5a3a00}
+.enter-btn:active{transform:translateY(2px);box-shadow:0 0 20px rgba(233,168,37,.3),0 2px 0 #5a3a00}
+
+/* ══ APP ════════════════════════════ */
+#app-screen{display:none;flex-direction:column;position:fixed;inset:0;z-index:50;overflow:hidden}
+#app-screen.active{display:flex}
+.app-header{display:flex;align-items:center;justify-content:space-between;padding:.8rem 1.1rem;background:linear-gradient(180deg,rgba(19,16,10,.98) 0%,transparent 100%);border-bottom:1px solid var(--border);flex-shrink:0;backdrop-filter:blur(8px)}
+.header-logo{font-family:'Cinzel',serif;font-weight:900;font-size:clamp(.9rem,3.5vw,1.3rem);color:var(--gold);text-shadow:0 0 20px rgba(233,168,37,.5);letter-spacing:.1em}
+.header-right{display:flex;align-items:center;gap:.7rem}
+.header-user{font-size:.75rem;color:var(--muted);font-family:'Cinzel',serif}
+.hp-row{display:flex;align-items:center;gap:.5rem}
+.hp-bar{width:65px;height:7px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;border:1px solid var(--border)}
+.hp-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#c0392b,var(--flame),var(--gold));transition:width 1s ease;box-shadow:0 0 8px rgba(255,100,0,.5)}
+.hp-val{font-family:'Cinzel',serif;font-size:.72rem;color:var(--amber)}
+.logout-btn{background:none;border:1px solid var(--border);border-radius:6px;color:var(--muted);padding:.2rem .6rem;font-size:.7rem;font-family:'Cinzel',serif;cursor:pointer;transition:all .2s}
+.logout-btn:hover{color:#ff8080;border-color:#ff8080}
+/* main scroll area */
+.app-body{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:70px}
+/* bottom bar */
+.tab-bar{position:absolute;bottom:0;left:0;right:0;display:flex;background:linear-gradient(0deg,rgba(13,10,5,.99) 0%,rgba(19,16,10,.95) 100%);border-top:1px solid var(--border);backdrop-filter:blur(10px);z-index:10}
+.tab-btn{flex:1;display:flex;flex-direction:column;align-items:center;padding:.6rem .2rem;background:none;border:none;color:var(--muted);cursor:pointer;font-family:'Cinzel',serif;font-size:.5rem;letter-spacing:.04em;text-transform:uppercase;transition:color .2s;position:relative}
+.tab-btn .ti{font-size:1.2rem;margin-bottom:.18rem;display:block}
+.tab-btn.active{color:var(--gold)}
+.tab-btn.active::before{content:'';position:absolute;top:0;left:20%;right:20%;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);border-radius:0 0 4px 4px}
+.tab-btn:hover{color:var(--amber)}
+.nbadge{position:absolute;top:3px;right:6px;width:15px;height:15px;background:var(--flame);border-radius:50%;font-size:.52rem;display:none;align-items:center;justify-content:center;font-family:'Cinzel',serif;color:white;font-weight:700}
+/* tab pages */
+.tab-page{display:none}
+.tab-page.active{display:block}
+/* sec header */
+.sec-hdr{display:flex;align-items:center;gap:.7rem;padding:1rem 1rem .7rem}
+.sec-ttl{font-family:'Cinzel',serif;font-weight:700;font-size:clamp(.85rem,3vw,1rem);color:var(--gold);letter-spacing:.1em}
+.sec-line{flex:1;height:1px;background:linear-gradient(90deg,rgba(200,160,60,.4),transparent)}
+
+/* ══ PET CAROUSEL ══════════════════ */
+.pet-section{padding:1rem 0 .5rem;text-align:center;position:relative;background:linear-gradient(180deg,rgba(30,20,8,.5) 0%,transparent 100%)}
+.pet-section::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(233,168,37,.08) 0%,transparent 70%);pointer-events:none}
+.pet-carousel{position:relative;overflow:hidden;touch-action:pan-y;user-select:none}
+.pet-track{display:flex;transition:transform .38s cubic-bezier(.25,.46,.45,.94);will-change:transform}
+.pet-slide{flex:0 0 100%;display:flex;flex-direction:column;align-items:center;padding:0 .8rem}
+.carr-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:20;background:rgba(42,28,10,.85);border:1px solid var(--border);border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.95rem;color:var(--gold);transition:all .2s;backdrop-filter:blur(4px)}
+.carr-arrow:hover{background:rgba(42,28,10,1);border-color:var(--gold);box-shadow:0 0 15px rgba(233,168,37,.3)}
+.carr-arrow.left{left:5px}
+.carr-arrow.right{right:5px}
+.carr-arrow.disabled{opacity:.2;cursor:not-allowed}
+.carr-dots{display:flex;gap:5px;justify-content:center;margin:.6rem 0 .3rem}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--border);transition:all .3s;cursor:pointer;border:none}
+.dot.active{background:var(--gold);width:20px;border-radius:4px;box-shadow:0 0 8px rgba(233,168,37,.5)}
+/* pet wrap */
+.pet-wrap{position:relative;display:inline-block;cursor:pointer;margin-bottom:.4rem}
+.pet-wrap:hover .pet-svg-el{filter:drop-shadow(0 0 40px rgba(233,168,37,.7))}
+.pet-svg-el{width:var(--pw);height:var(--pw);filter:drop-shadow(0 0 22px rgba(233,168,37,.4));transition:filter .4s;animation:pet-float 5s ease-in-out infinite}
+@keyframes pet-float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-9px) rotate(1deg)}}
+.pet-acc-layer{position:absolute;inset:0;pointer-events:none}
+.pet-acc{position:absolute;font-size:clamp(.95rem,3.8vw,1.4rem);animation:pet-float 5s ease-in-out infinite}
+.pet-locked-ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.62);border-radius:50%;backdrop-filter:blur(3px)}
+.pet-locked-ov .lk-ico{font-size:1.8rem}
+.pet-locked-ov .lk-lbl{font-family:'Cinzel',serif;font-size:.55rem;color:var(--muted);margin-top:.3rem;letter-spacing:.08em;text-align:center;padding:0 .5rem}
+.pet-name-tag{font-family:'Cinzel',serif;font-weight:700;font-size:clamp(1.1rem,4.5vw,1.7rem);color:var(--gold);text-shadow:0 0 20px rgba(233,168,37,.5)}
+.pet-type-tag{font-size:.75rem;color:var(--amber);letter-spacing:.18em;text-transform:uppercase;margin-top:.1rem}
+.pet-hint{font-size:.7rem;color:var(--muted);margin-top:.25rem;font-style:italic}
+.rune-div{display:flex;align-items:center;gap:.6rem;margin:.5rem 1rem}
+.rune-div::before,.rune-div::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--amber),transparent);opacity:.4}
+.rune-div span{font-size:.9rem;color:var(--amber);opacity:.6}
+/* vitals */
+.vitals-row{display:flex;justify-content:center;gap:.6rem;flex-wrap:wrap;padding:.4rem 1rem .8rem}
+.vital-chip{background:linear-gradient(135deg,rgba(30,20,8,.9),rgba(42,28,10,.9));border:1px solid var(--border);border-radius:10px;padding:.45rem .8rem;display:flex;align-items:center;gap:.4rem;font-size:.82rem}
+.vital-val{font-family:'Cinzel',serif;color:var(--gold);font-size:.78rem}
+.vital-lbl{color:var(--muted);font-size:.7rem}
+/* dehy */
+.dehy-bar{margin:.2rem 1rem;background:rgba(180,30,30,.12);border:1px solid rgba(255,100,100,.3);border-radius:10px;padding:.65rem .9rem;display:none;align-items:center;gap:.6rem;font-size:.82rem;color:#ff8080;animation:pulse-red 2s ease-in-out infinite}
+.dehy-bar.show{display:flex}
+@keyframes pulse-red{0%,100%{box-shadow:0 0 0 0 rgba(255,50,50,.2)}50%{box-shadow:0 0 0 8px rgba(255,50,50,0)}}
+
+/* ══ EQUIP PICKER ══════════════════ */
+.equip-picker-btn{background:linear-gradient(135deg,rgba(42,28,10,.9),rgba(30,20,8,.9));border:1px solid var(--border);border-radius:10px;padding:.55rem 1.1rem;font-family:'Cinzel',serif;font-size:.7rem;letter-spacing:.08em;color:var(--amber);cursor:pointer;transition:all .2s;margin:.1rem 0 .8rem}
+.equip-picker-btn:hover{border-color:var(--gold);color:var(--gold);box-shadow:0 0 15px rgba(233,168,37,.2)}
+
+/* ══ EQUIP MODAL ═══════════════════ */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(10px);z-index:600;display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .3s}
+.overlay.open{opacity:1;pointer-events:all}
+.modal-box{background:linear-gradient(180deg,#1e1408,#13100a);border:1px solid var(--border);border-radius:22px 22px 0 0;padding:1.5rem;width:100%;max-height:92dvh;overflow-y:auto;transform:translateY(100%);transition:transform .38s cubic-bezier(.34,1.2,.64,1);box-shadow:0 -10px 60px rgba(0,0,0,.6)}
+.overlay.open .modal-box{transform:translateY(0)}
+.modal-handle{width:38px;height:4px;background:var(--border);border-radius:99px;margin:0 auto 1.2rem}
+.modal-ttl{font-family:'Cinzel',serif;font-weight:700;font-size:1rem;color:var(--gold);margin-bottom:.3rem}
+.modal-sub{font-size:.85rem;color:var(--muted);margin-bottom:1.2rem;line-height:1.4}
+/* equip slots grid */
+.slot-tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
+.slot-tab{padding:.3rem .7rem;border-radius:6px;border:1px solid var(--border);background:none;color:var(--muted);font-family:'Cinzel',serif;font-size:.65rem;cursor:pointer;transition:all .2s;letter-spacing:.05em}
+.slot-tab.active{border-color:var(--gold);color:var(--gold);background:rgba(233,168,37,.08)}
+.equip-picker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:.7rem;margin-bottom:1.2rem}
+.ep-item{background:linear-gradient(135deg,rgba(30,20,8,.95),rgba(22,15,5,.95));border:2px solid var(--border);border-radius:12px;padding:.7rem .3rem;text-align:center;cursor:pointer;transition:all .2s;position:relative}
+.ep-item.owned{border-color:rgba(200,160,60,.5)}
+.ep-item.equipped-cur{border-color:var(--gold);box-shadow:0 0 18px rgba(233,168,37,.25)}
+.ep-item.locked-ep{opacity:.3;cursor:not-allowed;filter:grayscale(.8)}
+.ep-item:hover:not(.locked-ep){transform:scale(1.06);border-color:var(--gold)}
+.ep-icon{font-size:1.8rem;display:block;margin-bottom:.35rem}
+.ep-name{font-size:.6rem;color:var(--muted);font-family:'Cinzel',serif;letter-spacing:.04em;line-height:1.2}
+.ep-status{font-size:.56rem;margin-top:.2rem}
+.ep-item.equipped-cur .ep-status{color:var(--gold)}
+.ep-item.owned:not(.equipped-cur) .ep-status{color:#5dde8a}
+.lk-ov{position:absolute;top:3px;right:5px;font-size:.6rem;color:var(--muted)}
+.none-option{border-color:rgba(255,100,100,.3);color:#ff8080}
+.none-option:hover{border-color:#ff6666;background:rgba(255,50,50,.05)}
+/* upload zone */
+.upload-zone{border:2px dashed rgba(200,160,60,.3);border-radius:12px;padding:1.8rem 1rem;text-align:center;cursor:pointer;transition:all .3s;margin-bottom:1.2rem;background:rgba(42,28,10,.3)}
+.upload-zone:hover{border-color:var(--gold);background:rgba(42,28,10,.6)}
+.upload-zone-icon{font-size:2.3rem;margin-bottom:.7rem}
+.upload-zone-text{color:var(--muted);font-size:.88rem}
+.upload-preview-img{width:100%;border-radius:8px;display:none;margin-top:.8rem;max-height:180px;object-fit:cover}
+.btn{width:100%;padding:.88rem;border:none;border-radius:10px;cursor:pointer;font-family:'Cinzel',serif;font-weight:700;letter-spacing:.08em;font-size:.88rem;transition:all .2s}
+.btn-viking{background:linear-gradient(135deg,var(--flame),var(--gold));color:var(--night);box-shadow:0 4px 0 #5a2000,0 0 28px rgba(255,100,0,.3)}
+.btn-viking:hover{transform:translateY(-2px);box-shadow:0 6px 0 #5a2000,0 0 38px rgba(255,100,0,.4)}
+.btn-viking:active{transform:translateY(2px);box-shadow:0 2px 0 #5a2000}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--muted);margin-top:.7rem}
+.btn-ghost:hover{color:var(--text);border-color:var(--steel)}
+
+/* ══ CARDS ══════════════════════════ */
+.card{margin:0 .9rem .7rem;background:linear-gradient(135deg,rgba(30,20,8,.95),rgba(22,15,5,.95));border:1px solid var(--border);border-radius:13px;padding:1.1rem;position:relative;overflow:hidden;cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--flame),var(--gold),var(--amber));opacity:0;transition:opacity .3s}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,0,0,.4);border-color:rgba(200,160,60,.5)}
+.card:hover::before{opacity:1}
+.card.done{opacity:.52;cursor:default}
+.card-row{display:flex;align-items:flex-start;gap:.9rem}
+.card-emb{width:44px;height:44px;flex-shrink:0;border-radius:11px;background:linear-gradient(135deg,#2a1500,#1a0d00);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1.3rem;box-shadow:inset 0 0 10px rgba(0,0,0,.5)}
+.card-body{flex:1}
+.card-title{font-family:'Cinzel',serif;font-weight:700;font-size:.88rem;color:var(--text);margin-bottom:.25rem}
+.card-desc{font-size:.85rem;color:var(--muted);line-height:1.4}
+.card-footer{display:flex;align-items:center;gap:.5rem;margin-top:.7rem;flex-wrap:wrap}
+.badge{padding:.18rem .65rem;border-radius:99px;font-size:.68rem;font-family:'Cinzel',serif;letter-spacing:.04em;font-weight:700}
+.badge-pending{background:rgba(201,124,26,.15);color:var(--amber);border:1px solid var(--amber)}
+.badge-done{background:rgba(50,200,100,.12);color:#5dde8a;border:1px solid #5dde8a}
+.badge-late{background:rgba(180,30,30,.15);color:#ff6666;border:1px solid #ff6666}
+.rw-hint{font-size:.75rem;color:var(--gold);display:flex;align-items:center;gap:.25rem}
+
+/* ══ ARSENAL GRID ══════════════════ */
+.acc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:.7rem;padding:0 .9rem .9rem}
+.acc-item{background:linear-gradient(135deg,rgba(30,20,8,.95),rgba(22,15,5,.95));border:2px solid var(--border);border-radius:13px;padding:.75rem .35rem;text-align:center;cursor:pointer;transition:all .2s;position:relative}
+.acc-item.owned{border-color:rgba(200,160,60,.55)}
+.acc-item.equipped{border-color:var(--gold);box-shadow:0 0 18px rgba(233,168,37,.22)}
+.acc-item.locked-a{opacity:.3;cursor:not-allowed;filter:grayscale(.75)}
+.acc-item:hover:not(.locked-a){transform:scale(1.05)}
+.acc-emoji{font-size:1.8rem;display:block;margin-bottom:.35rem}
+.acc-name{font-size:.6rem;color:var(--muted);font-family:'Cinzel',serif;letter-spacing:.04em;line-height:1.2}
+.acc-stxt{font-size:.56rem;margin-top:.18rem}
+.acc-item.equipped .acc-stxt{color:var(--gold)}
+.acc-item.owned:not(.equipped) .acc-stxt{color:#5dde8a}
+.lk-ov2{position:absolute;top:3px;right:5px;font-size:.6rem;color:var(--muted)}
+
+/* ══ LOGROS ════════════════════════ */
+.logros-hero{background:linear-gradient(135deg,rgba(42,28,10,.9),rgba(22,15,5,.9));border:1px solid var(--border);border-radius:14px;margin:0 .9rem .9rem;padding:1.3rem;display:flex;align-items:center;gap:1.1rem;position:relative;overflow:hidden}
+.logros-hero::before{content:'';position:absolute;top:-30px;right:-30px;width:90px;height:90px;background:radial-gradient(circle,rgba(233,168,37,.15) 0%,transparent 70%);border-radius:50%}
+.lh-icon{font-size:2.8rem;flex-shrink:0;filter:drop-shadow(0 0 12px rgba(233,168,37,.4))}
+.lh-title{font-family:'Cinzel',serif;font-weight:900;font-size:1rem;color:var(--gold);margin-bottom:.2rem}
+.lh-sub{font-size:.82rem;color:var(--muted)}
+.lh-bar{margin-top:.7rem;height:7px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;border:1px solid var(--border)}
+.lh-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--flame),var(--gold));transition:width 1s ease;box-shadow:0 0 8px rgba(233,168,37,.4)}
+.acc-showcase{margin:0 .9rem .9rem}
+.acs-ttl{font-family:'Cinzel',serif;font-size:.68rem;color:var(--amber);letter-spacing:.15em;text-transform:uppercase;margin-bottom:.6rem;opacity:.8}
+.acs-row{display:flex;gap:.5rem;flex-wrap:wrap}
+.acc-pill{display:flex;align-items:center;gap:.35rem;background:linear-gradient(135deg,rgba(30,20,8,.9),rgba(42,28,10,.9));border:1px solid rgba(200,160,60,.35);border-radius:99px;padding:.3rem .75rem;font-size:.78rem;transition:all .2s;cursor:pointer}
+.acc-pill:hover{border-color:var(--gold);box-shadow:0 0 12px rgba(233,168,37,.2)}
+.acc-pill.eq-pill{border-color:var(--gold);background:linear-gradient(135deg,rgba(233,168,37,.1),rgba(42,28,10,.9))}
+.acc-pill-name{font-size:.68rem;color:var(--muted);font-family:'Cinzel',serif}
+.logros-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:.7rem;padding:0 .9rem .9rem}
+.logro-card{background:linear-gradient(135deg,rgba(30,20,8,.95),rgba(22,15,5,.95));border:1px solid var(--border);border-radius:13px;padding:.9rem;position:relative;overflow:hidden;transition:all .3s}
+.logro-card.unlocked{border-color:rgba(200,160,60,.5)}
+.logro-card.unlocked::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--flame),var(--gold))}
+.logro-card.locked-l{opacity:.32;filter:grayscale(.8)}
+.lgr-icon{width:44px;height:44px;border-radius:11px;background:linear-gradient(135deg,#2a1500,#1a0d00);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:.6rem;position:relative}
+.logro-card.unlocked .lgr-icon{background:linear-gradient(135deg,rgba(233,168,37,.15),rgba(42,28,10,1));border-color:var(--gold);box-shadow:0 0 14px rgba(233,168,37,.18)}
+.lgr-icon .lk-sm{position:absolute;bottom:-3px;right:-3px;font-size:.65rem}
+.lgr-name{font-family:'Cinzel',serif;font-size:.72rem;font-weight:700;color:var(--text);margin-bottom:.22rem}
+.lgr-desc{font-size:.7rem;color:var(--muted);line-height:1.3}
+.lgr-rw{font-size:.65rem;color:var(--gold);margin-top:.35rem;display:flex;align-items:center;gap:.25rem}
+.unlocked-stamp{position:absolute;top:.55rem;right:.55rem;font-size:.52rem;font-family:'Cinzel',serif;color:#5dde8a;background:rgba(50,200,100,.12);border:1px solid #5dde8a;border-radius:4px;padding:.08rem .3rem;letter-spacing:.05em}
+
+/* ══ REWARD POPUP ══════════════════ */
+#reward-popup{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:700;padding:2rem;pointer-events:none;opacity:0}
+#reward-popup.show{animation:rwd-in 2.8s forwards;pointer-events:all}
+@keyframes rwd-in{0%{opacity:0;transform:scale(.5)}12%{opacity:1;transform:scale(1.05)}18%{transform:scale(1)}75%{opacity:1}100%{opacity:0}}
+.rwd-inner{background:linear-gradient(135deg,#2a1200,#1a0d00);border:2px solid var(--gold);border-radius:20px;padding:2.2rem 2.8rem;text-align:center;box-shadow:0 0 80px rgba(233,168,37,.5),inset 0 0 40px rgba(233,168,37,.04);position:relative;overflow:hidden}
+.rwd-inner::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(233,168,37,.1) 0%,transparent 70%)}
+.rwd-big-icon{font-size:3.8rem;display:block;animation:bounce .5s ease infinite alternate}
+@keyframes bounce{to{transform:translateY(-12px) rotate(5deg)}}
+.rwd-headline{font-family:'Cinzel',serif;font-weight:900;font-size:1rem;color:var(--gold);letter-spacing:.1em;margin:.9rem 0 .25rem}
+.rwd-itemname{font-size:.95rem;color:var(--text)}
+
+/* ══ TOAST ══════════════════════════ */
+.toast{position:fixed;top:65px;left:50%;transform:translateX(-50%) translateY(-20px);background:linear-gradient(135deg,#2a1c0a,#1a1005);border:1px solid var(--gold);border-radius:11px;padding:.7rem 1.3rem;font-size:.88rem;color:var(--text);z-index:800;display:flex;align-items:center;gap:.6rem;max-width:92vw;box-shadow:0 0 28px rgba(233,168,37,.2);opacity:0;pointer-events:none;transition:all .4s;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.danger{border-color:#ff6666}
+
+/* ══ PARTICLES ══════════════════════ */
+#particles{position:fixed;inset:0;pointer-events:none;z-index:650}
+.spark{position:absolute;font-size:1.1rem;animation:spark-fly 1.2s ease-out forwards}
+@keyframes spark-fly{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-110px) scale(.2)}}
+
+.empty{text-align:center;padding:2.5rem 2rem;color:var(--muted)}
+.empty-icon{font-size:2.8rem;margin-bottom:.8rem;display:block}
+</style>
+</head>
+<body>
+
+<!-- ══ FIRE BG ═══════════════════ -->
+<div id="fire-bg"></div>
+
+<!-- ══ LOGIN ═══════════════════════ -->
+<div class="screen active" id="login-screen">
+  <div class="login-runes" id="login-runes"></div>
+  <svg class="login-emblem" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <path d="M100 10 L180 45 L180 110 Q180 160 100 190 Q20 160 20 110 L20 45 Z" fill="none" stroke="#e8a825" stroke-width="3"/>
+    <path d="M100 25 L165 53 L165 108 Q165 150 100 175 Q35 150 35 108 L35 53 Z" fill="rgba(233,168,37,0.05)" stroke="rgba(233,168,37,0.3)" stroke-width="1"/>
+    <line x1="100" y1="55" x2="100" y2="155" stroke="#c97c1a" stroke-width="4" stroke-linecap="round"/>
+    <path d="M75 75 Q60 88 75 100 L100 88 Z" fill="#e8a825"/>
+    <path d="M125 75 Q140 88 125 100 L100 88 Z" fill="#e8a825"/>
+    <circle cx="100" cy="145" r="6" fill="#e8a825"/>
+  </svg>
+  <div class="login-title">BJÖRN</div>
+  <div class="login-sub">Tu Guerrero de la Mente</div>
+  <div class="login-by">Centro Psicológico Dendritas · Dra. Mónica Aguilar Quintero</div>
+  <div class="login-card">
+    <div class="login-tabs">
+      <button class="login-tab active" onclick="switchLoginTab('login',this)">Iniciar Sesión</button>
+      <button class="login-tab" onclick="switchLoginTab('registro',this)">Registrarse</button>
+    </div>
+    <div id="login-form">
+      <label class="field-label">Correo electrónico</label>
+      <input class="field-input" type="email" id="login-email" placeholder="tu@correo.com">
+      <label class="field-label">Contraseña</label>
+      <input class="field-input" type="password" id="login-pass" placeholder="••••••••"
+             onkeydown="if(event.key==='Enter')doLogin()">
+      <button class="btn-viking-full" onclick="doLogin()">⚔️ Entrar al Salón</button>
+      <div class="login-error" id="login-error"></div>
+      <div class="demo-hint">Escribe lo que quieras y entra directo 🪖<br>¡No se necesita cuenta real!</div>
+    </div>
+    <div id="registro-form" style="display:none">
+      <label class="field-label">Nombre de guerrero</label>
+      <input class="field-input" type="text" id="reg-name" placeholder="Tu nombre">
+      <label class="field-label">Correo electrónico</label>
+      <input class="field-input" type="email" id="reg-email" placeholder="tu@correo.com">
+      <label class="field-label">Contraseña</label>
+      <input class="field-input" type="password" id="reg-pass" placeholder="Mín. 6 caracteres"
+             onkeydown="if(event.key==='Enter')doRegister()">
+      <button class="btn-viking-full" onclick="doRegister()">🔮 Crear mi Guerrero</button>
+      <div class="login-error" id="reg-error"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ GREETING ═════════════════════ -->
+<div class="screen" id="greeting-screen">
+  <div class="scene-stars" id="scene-stars"></div>
+  <div class="scene-moon"></div>
+  <div class="greeting-pet">
+    <svg viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="130" cy="170" rx="65" ry="60" fill="#2d1f0a"/>
+      <ellipse cx="130" cy="168" rx="60" ry="55" fill="#3d2a10"/>
+      <path d="M95 145 Q130 155 165 145 L168 190 Q130 205 92 190 Z" fill="#1a1005" stroke="#c97c1a" stroke-width="1.5"/>
+      <line x1="130" y1="148" x2="130" y2="200" stroke="#c97c1a" stroke-width="1" opacity="0.5"/>
+      <ellipse cx="130" cy="100" rx="52" ry="48" fill="#3d2a10"/>
+      <path d="M78 98 Q78 55 130 52 Q182 55 182 98" fill="#1a1005" stroke="#c97c1a" stroke-width="2"/>
+      <path d="M78 90 Q55 65 60 42 Q70 55 82 75" fill="#c97c1a"/>
+      <path d="M182 90 Q205 65 200 42 Q190 55 178 75" fill="#c97c1a"/>
+      <rect x="76" y="95" width="108" height="12" rx="4" fill="#c97c1a" opacity="0.8"/>
+      <rect x="78" y="97" width="104" height="8" rx="3" fill="#a86a14"/>
+      <rect x="126" y="104" width="8" height="20" rx="4" fill="#1a1005"/>
+      <ellipse cx="108" cy="100" rx="13" ry="12" fill="#0d0800"/>
+      <ellipse cx="152" cy="100" rx="13" ry="12" fill="#0d0800"/>
+      <ellipse cx="108" cy="100" rx="9" ry="9" fill="#ff8c00"/>
+      <ellipse cx="152" cy="100" rx="9" ry="9" fill="#ff8c00"/>
+      <ellipse cx="108" cy="100" rx="5" ry="6" fill="#0d0800"/>
+      <ellipse cx="152" cy="100" rx="5" ry="6" fill="#0d0800"/>
+      <circle cx="111" cy="97" r="2.5" fill="white" opacity="0.9"/>
+      <circle cx="155" cy="97" r="2.5" fill="white" opacity="0.9"/>
+      <path d="M100 125 Q115 145 130 148 Q145 145 160 125" fill="#5a3a10"/>
+      <path d="M100 118 Q90 130 88 148 Q85 162 90 175" stroke="#5a3a10" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <path d="M160 118 Q170 130 172 148 Q175 162 170 175" stroke="#5a3a10" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <circle cx="90" cy="155" r="5" fill="#c97c1a"/>
+      <circle cx="170" cy="155" r="5" fill="#c97c1a"/>
+      <ellipse cx="80" cy="195" rx="22" ry="14" fill="#3d2a10"/>
+      <ellipse cx="180" cy="195" rx="22" ry="14" fill="#3d2a10"/>
+      <line x1="185" y1="170" x2="185" y2="215" stroke="#8a6030" stroke-width="5" stroke-linecap="round"/>
+      <path d="M170 175 Q155 185 170 195 L185 188 Z" fill="#c0c0c0"/>
+      <path d="M200 175 Q215 185 200 195 L185 188 Z" fill="#a0a0a0"/>
+      <ellipse cx="110" cy="225" rx="20" ry="13" fill="#2d1f0a"/>
+      <ellipse cx="150" cy="225" rx="20" ry="13" fill="#2d1f0a"/>
+      <text x="130" y="180" text-anchor="middle" font-size="14" fill="rgba(201,124,26,0.6)" font-family="serif">ᛒ</text>
+    </svg>
+  </div>
+  <div class="speech-bubble">
+    <div class="bubble-name">⚔️ BJÖRN dice:</div>
+    <div class="bubble-text" id="bubble-text"><span class="bubble-cursor"></span></div>
+  </div>
+  <button class="enter-btn" onclick="enterApp()">⚔️ ¡ENTRAR AL SALÓN!</button>
+</div>
+
+<!-- ══ APP ══════════════════════════ -->
+<div id="app-screen">
+  <div class="app-header">
+    <div class="header-logo">⚔️ BJÖRN</div>
+    <div class="header-right">
+      <div class="header-user" id="header-user"></div>
+      <div class="hp-row">
+        <span style="font-size:.95rem">❤️</span>
+        <div class="hp-bar"><div class="hp-fill" id="hp-fill" style="width:80%"></div></div>
+        <span class="hp-val" id="hp-val">80</span>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">Salir</button>
+    </div>
+  </div>
+
+  <div class="app-body">
+    <!-- MASCOTA -->
+    <div class="tab-page active" id="page-mascota">
+      <div class="pet-section">
+        <div class="pet-carousel" id="pet-carousel"
+             ontouchstart="tsStart(event)" ontouchmove="tsMove(event)" ontouchend="tsEnd(event)">
+          <button class="carr-arrow left" id="arr-l" onclick="carPrev()">‹</button>
+          <button class="carr-arrow right" id="arr-r" onclick="carNext()">›</button>
+          <div class="pet-track" id="pet-track"></div>
+        </div>
+        <div class="carr-dots" id="carr-dots"></div>
+        <div class="pet-name-tag" id="pet-name-tag">BJÖRN</div>
+        <div class="pet-type-tag" id="pet-type-tag">Guerrero Vikingo</div>
+        <div class="pet-hint" id="pet-hint"></div>
+        <button class="equip-picker-btn" onclick="openEquipPicker()">🎒 Equipar Accesorios</button>
+        <div class="rune-div"><span>ᚱ</span><span>ᚢ</span><span>ᚾ</span></div>
+      </div>
+      <div class="dehy-bar" id="dehy-bar">🔥 ¡Tu guerrero está débil! Completa misiones para restaurar su fuerza.</div>
+      <div class="vitals-row">
+        <div class="vital-chip">⚔️<span class="vital-val" id="v-mis">0</span><span class="vital-lbl">Misiones</span></div>
+        <div class="vital-chip">🛡️<span class="vital-val" id="v-acc">0</span><span class="vital-lbl">Arsenal</span></div>
+        <div class="vital-chip">🔥<span class="vital-val" id="v-str">0</span><span class="vital-lbl">Racha</span></div>
+      </div>
+    </div>
+
+    <!-- ACTIVIDADES -->
+    <div class="tab-page" id="page-actividades">
+      <div class="sec-hdr"><span>🗺️</span><div class="sec-ttl">Actividades del Guerrero</div><div class="sec-line"></div></div>
+      <div id="activities-list"></div>
+    </div>
+
+    <!-- TAREAS -->
+    <div class="tab-page" id="page-tareas">
+      <div class="sec-hdr"><span>📜</span><div class="sec-ttl">Pergaminos de Misión</div><div class="sec-line"></div></div>
+      <div id="tasks-list"></div>
+    </div>
+
+    <!-- LOGROS -->
+    <div class="tab-page" id="page-logros">
+      <div class="sec-hdr"><span>🏆</span><div class="sec-ttl">Salón de la Gloria</div><div class="sec-line"></div></div>
+      <div class="logros-hero">
+        <div class="lh-icon">🏅</div>
+        <div>
+          <div class="lh-title" id="lh-title">Aprendiz del Norte</div>
+          <div class="lh-sub" id="lh-sub">0 / 8 logros</div>
+          <div class="lh-bar"><div class="lh-fill" id="lh-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="acc-showcase" id="acc-showcase" style="display:none">
+        <div class="acs-ttl">⚔️ Armadura Desbloqueada</div>
+        <div class="acs-row" id="acs-row"></div>
+      </div>
+      <div class="sec-hdr" style="padding-top:.2rem"><span>📜</span><div class="sec-ttl">Hazañas</div><div class="sec-line"></div></div>
+      <div class="logros-grid" id="logros-grid"></div>
+    </div>
+
+    <!-- ARSENAL -->
+    <div class="tab-page" id="page-arsenal">
+      <div class="sec-hdr"><span>🪖</span><div class="sec-ttl">Arsenal Vikingo</div><div class="sec-line"></div></div>
+      <div class="acc-grid" id="arsenal-grid"></div>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('mascota',this)"><span class="ti">🐺</span>Mascota</button>
+    <button class="tab-btn" onclick="switchTab('actividades',this)" style="position:relative"><span class="ti">🗺️</span>Actividades<div class="nbadge" id="nb-act"></div></button>
+    <button class="tab-btn" onclick="switchTab('tareas',this)" style="position:relative"><span class="ti">📜</span>Tareas<div class="nbadge" id="nb-task"></div></button>
+    <button class="tab-btn" onclick="switchTab('logros',this)"><span class="ti">🏆</span>Logros</button>
+    <button class="tab-btn" onclick="switchTab('arsenal',this)"><span class="ti">⚔️</span>Arsenal</button>
+  </div>
+</div>
+
+<!-- ══ EQUIP PICKER MODAL ══════════ -->
+<div class="overlay" id="equip-overlay" onclick="overlayClick(event,'equip-overlay')">
+  <div class="modal-box">
+    <div class="modal-handle"></div>
+    <div class="modal-ttl">🎒 Equipar Accesorios</div>
+    <div class="modal-sub">Elige qué llevar a la batalla. Toca un accesorio para equiparlo (o quitarlo).</div>
+    <div class="slot-tabs" id="slot-tabs"></div>
+    <div class="equip-picker-grid" id="equip-picker-grid"></div>
+    <button class="btn btn-ghost" onclick="closeOverlay('equip-overlay')">Cerrar</button>
+  </div>
+</div>
+
+<!-- ══ UPLOAD MODAL ════════════════ -->
+<div class="overlay" id="upload-overlay" onclick="overlayClick(event,'upload-overlay')">
+  <div class="modal-box">
+    <div class="modal-handle"></div>
+    <div class="modal-ttl" id="modal-ttl">Completar Misión</div>
+    <div class="modal-sub" id="modal-sub">Sube una foto como evidencia de tu hazaña</div>
+    <div class="upload-zone" onclick="document.getElementById('file-input').click()">
+      <div class="upload-zone-icon">📸</div>
+      <div class="upload-zone-text">Toca para elegir tu foto de evidencia</div>
+      <img id="upload-preview" class="upload-preview-img" alt="">
+    </div>
+    <input type="file" id="file-input" accept="image/*" style="display:none" onchange="previewImg(this)">
+    <button class="btn btn-viking" onclick="submitMission()">⚔️ ¡MISIÓN COMPLETADA!</button>
+    <button class="btn btn-ghost" onclick="closeOverlay('upload-overlay')">Cancelar</button>
+  </div>
+</div>
+
+<!-- REWARD POPUP -->
+<div id="reward-popup"><div class="rwd-inner">
+  <span class="rwd-big-icon" id="rwd-icon">🪖</span>
+  <div class="rwd-headline">¡RECOMPENSA DESBLOQUEADA!</div>
+  <div class="rwd-itemname" id="rwd-name"></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+<div id="particles"></div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+/* ══════════════════════════════════════
+   SOUND ENGINE (Web Audio API)
+══════════════════════════════════════ */
+let audioCtx=null;
+function getAC(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();return audioCtx;}
+function playTone(freq,type,dur,vol=0.3){
+  try{
+    const ac=getAC(),o=ac.createOscillator(),g=ac.createGain();
+    o.connect(g);g.connect(ac.destination);
+    o.type=type;o.frequency.setValueAtTime(freq,ac.currentTime);
+    g.gain.setValueAtTime(vol,ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+dur);
+    o.start(ac.currentTime);o.stop(ac.currentTime+dur);
+  }catch(e){}
+}
+function sndClick(){playTone(440,'sine',.08,.15);}
+function sndSuccess(){
+  [523,659,784,1047].forEach((f,i)=>setTimeout(()=>playTone(f,'sine',.2,.2),i*80));
+}
+function sndReward(){
+  [392,494,587,740,988].forEach((f,i)=>setTimeout(()=>playTone(f,'triangle',.25,.25),i*100));
+}
+function sndEquip(){playTone(660,'triangle',.12,.2);setTimeout(()=>playTone(880,'triangle',.12,.2),100);}
+function sndTap(){playTone(330,'sine',.06,.1);setTimeout(()=>playTone(440,'sine',.06,.1),80);}
+function sndLogin(){[262,330,392].forEach((f,i)=>setTimeout(()=>playTone(f,'sine',.15,.18),i*80));}
+function sndWarn(){playTone(200,'sawtooth',.3,.15);}
+function sndUnlock(){[440,554,659,880].forEach((f,i)=>setTimeout(()=>playTone(f,'triangle',.3,.22),i*90));}
+
+/* ══════════════════════════════════════
+   DATA
+══════════════════════════════════════ */
+const ACCOUNTS=[
+  {email:'guerrero@dendron.mx',pass:'valhalla123',name:'Guerrero'},
+  {email:'alex@dendron.mx',   pass:'bjorn2024',  name:'Alex'},
+  {email:'sam@dendron.mx',    pass:'freya123',   name:'Sam'},
+  {email:'test@test.com',     pass:'123456',     name:'Tester'},
+];
+let registeredAccounts=[...ACCOUNTS];
+let currentUser=null;
+
+const PETS=[
+  {id:'bjorn', name:'BJÖRN',  type:'Guerrero Vikingo',   unlockAt:0,  hint:'',                      phrases:['¡Soy BJÖRN, el más fuerte del Norte! 🪓','¡Tú puedes con todo! ⚔️','¡El Valhalla nos espera! 🏔️','¡Cada misión nos fortalece! 🛡️','¡Eres un campeón! 👑'], svg:svgBjorn},
+  {id:'freya', name:'FREYA',  type:'Hechicera del Hielo',unlockAt:0,  hint:'',                      phrases:['¡Las runas del hielo me guían! ❄️','¡Tu mente es tu arma! 🔮','¡Somos invencibles! 🌊','¡Las estrellas te protegen! ✨'], svg:svgFreya},
+  {id:'odin',  name:'ODIN',   type:'Padre de los Dioses', unlockAt:0,  hint:'',                     phrases:['¡Toda la sabiduría del cosmos! 🌌','¡Los cuervos me guían! 🦅','¡Veo todo, lo sé todo! 👁️','¡Que Odin te bendiga! ⭐'], svg:svgOdin},
+  {id:'loki',  name:'LOKI',   type:'Dios del Engaño',    unlockAt:0,  hint:'',                     phrases:['¡El truco está en creer! 🃏','¡Soy el más listo! 😏','¡Nada es imposible! 🌀','¡Sorpresa! 🎭'], svg:svgLoki},
+  {id:'thor',  name:'THOR',   type:'Dios del Trueno',    unlockAt:3,  hint:'Completa 3 misiones',  phrases:['¡POR ASGARD! ⚡','¡El trueno habla por ti! 🌩️','¡Nadie puede contigo! 💪','¡SKÅL! 🍺'], svg:svgThor},
+  {id:'valkyrie',name:'VALKYRIA',type:'Guerrera del Cielo',unlockAt:5,hint:'Completa 5 misiones',  phrases:['¡Al Valhalla, guerrero! 🦅','¡El cielo es tu campo de batalla! ☁️','¡Que las alas te lleven! 🌟'], svg:svgValkyria},
+];
+
+const SLOTS={hat:'Casco / Corona',hand:'Arma derecha',offhand:'Mano izquierda',back:'Espalda / Capa',neck:'Cuello',companion:'Compañero',legs:'Piernas',body:'Cuerpo'};
+
+const ACCESSORIES={
+  /* Cascos */
+  helmet:       {icon:'🪖',name:'Casco Vikingo',  slot:'hat',    pos:{top:'-9%',left:'50%',transform:'translateX(-50%)'},unlockAt:0},
+  crown:        {icon:'👑',name:'Corona de Oro',  slot:'hat',    pos:{top:'-11%',left:'50%',transform:'translateX(-50%)'},unlockAt:0},
+  horned_helm:  {icon:'🐂',name:'Casco Cornudo',  slot:'hat',    pos:{top:'-10%',left:'50%',transform:'translateX(-50%)'},unlockAt:0},
+  flower_crown: {icon:'🌸',name:'Corona de Flores',slot:'hat',   pos:{top:'-10%',left:'50%',transform:'translateX(-50%)'},unlockAt:0},
+  /* Armas */
+  axe:          {icon:'🪓',name:'Hacha de Batalla',slot:'hand',  pos:{bottom:'18%',right:'-18%'},unlockAt:0},
+  sword_light:  {icon:'🗡️',name:'Espada Rúnica',  slot:'hand',  pos:{bottom:'18%',right:'-18%'},unlockAt:0},
+  bow:          {icon:'🏹',name:'Arco Élfico',     slot:'hand',  pos:{bottom:'15%',right:'-20%'},unlockAt:0},
+  staff:        {icon:'🪄',name:'Bastón Mágico',   slot:'hand',  pos:{bottom:'15%',right:'-20%'},unlockAt:0},
+  /* Escudos */
+  shield2:      {icon:'🛡️',name:'Escudo Rúnico',  slot:'offhand',pos:{bottom:'20%',left:'-18%'},unlockAt:0},
+  lantern:      {icon:'🏮',name:'Linterna Mágica', slot:'offhand',pos:{bottom:'20%',left:'-18%'},unlockAt:0},
+  book:         {icon:'📖',name:'Libro de Runas',  slot:'offhand',pos:{bottom:'20%',left:'-18%'},unlockAt:0},
+  /* Capas / Espalda */
+  cape:         {icon:'🧣',name:'Capa Élfica',     slot:'back',  pos:{bottom:'8%',left:'50%',transform:'translateX(-50%)'},unlockAt:0},
+  wings:        {icon:'🦋',name:'Alas Mágicas',    slot:'back',  pos:{bottom:'8%',left:'50%',transform:'translateX(-50%)'},unlockAt:0},
+  dragon_wings: {icon:'🐉',name:'Alas de Dragón',  slot:'back',  pos:{bottom:'5%',left:'50%',transform:'translateX(-50%)'},unlockAt:0},
+  /* Cuello */
+  rune_necklace:{icon:'📿',name:'Collar Rúnico',   slot:'neck',  pos:{top:'40%',left:'50%',transform:'translateX(-50%)'},unlockAt:0},
+  crystal:      {icon:'💎',name:'Cristal Mágico',  slot:'neck',  pos:{top:'40%',left:'50%',transform:'translateX(-50%)'},unlockAt:0},
+  /* Compañeros */
+  wolf_companion:{icon:'🐺',name:'Lobo Compañero', slot:'companion',pos:{bottom:'8%',left:'-28%'},unlockAt:0},
+  raven:        {icon:'🦅',name:'Cuervo de Odin',  slot:'companion',pos:{top:'10%',right:'-22%'},unlockAt:0},
+  cat:          {icon:'🐱',name:'Gato Místico',    slot:'companion',pos:{bottom:'8%',left:'-28%'},unlockAt:0},
+  /* Cuerpo */
+  armor:        {icon:'🥋',name:'Armadura de Acero',slot:'body', pos:{top:'42%',left:'50%',transform:'translateX(-50%)'},unlockAt:0},
+  robe:         {icon:'🥻',name:'Túnica del Norte', slot:'body',  pos:{top:'42%',left:'50%',transform:'translateX(-50%)'},unlockAt:0},
+};
+
+const ACHIEVEMENTS=[
+  {id:'ach1',icon:'⚔️',name:'Primera Sangre',      desc:'Completa tu primera misión',              req:p=>p.tasksDone>=1, reward:'helmet'},
+  {id:'ach2',icon:'🔥',name:'En Llamas',            desc:'Logra una racha de 3 días',               req:p=>p.streak>=3,    reward:'axe'},
+  {id:'ach3',icon:'🛡️',name:'Guardián',             desc:'Completa 3 misiones en total',            req:p=>p.tasksDone>=3, reward:'shield2'},
+  {id:'ach4',icon:'👑',name:'Jarl del Norte',       desc:'Completa 5 misiones',                     req:p=>p.tasksDone>=5, reward:'crown'},
+  {id:'ach5',icon:'🌊',name:'Explorador',           desc:'Desbloquea una mascota extra',            req:p=>unlockedPets(p)>=2,reward:'cape'},
+  {id:'ach6',icon:'📿',name:'Portador de Runas',    desc:'Gana 4 accesorios distintos',             req:p=>p.owned.length>=4, reward:'rune_necklace'},
+  {id:'ach7',icon:'🦅',name:'El Ojo de Odin',       desc:'Gana 7 accesorios distintos',             req:p=>p.owned.length>=7, reward:'raven'},
+  {id:'ach8',icon:'🏆',name:'Leyenda de Valhalla',  desc:'Completa todos los logros anteriores',    req:p=>p.unlockedAchs.length>=7, reward:'dragon_wings'},
+];
+const LEVELS=[{min:0,n:'Aprendiz del Norte'},{min:2,n:'Explorador Vikingo'},{min:4,n:'Guerrero Rúnico'},{min:7,n:'Jarl de la Mente'},{min:10,n:'Leyenda de Valhalla'}];
+
+let player={
+  name:'Guerrero',tasksDone:0,streak:0,hp:80,
+  owned:[],equipped:{},currentPet:0,unlockedAchs:[],
+  activities:[
+    {id:'a1',icon:'📔',title:'Diario de Emociones',   desc:'Escribe 3 emociones que sentiste hoy y dibuja una carita. Toma foto de tu diario.',         reward:'helmet',  status:'pending',due:daysFromNow(4)},
+    {id:'a2',icon:'🌊',title:'Respiración Vikinga',   desc:'Practica 5 minutos de respiración profunda. Anota cómo te sentiste antes y después.',       reward:'rune_necklace',status:'pending',due:daysFromNow(2)},
+    {id:'a3',icon:'🗺️',title:'Mapa de Fortalezas',   desc:'Dibuja un mapa con 5 cosas que haces muy bien. ¡Usa todos los colores que quieras!',        reward:'cape',    status:'pending',due:daysFromNow(6)},
+    {id:'a4',icon:'🎨',title:'Arte Emocional',        desc:'Dibuja o pinta cómo te sientes hoy usando colores. Cada color representa una emoción.',      reward:'wings',   status:'pending',due:daysFromNow(3)},
+  ],
+  tasks:[
+    {id:'t1',icon:'✉️',title:'Carta a tu Yo Futuro', desc:'Escríbele una carta a ti mismo en 5 años. ¿Qué quieres lograr? ¿Qué consejo te darías?',    reward:'crown',   status:'pending',due:daysFromNow(5)},
+    {id:'t2',icon:'🌳',title:'Árbol de Apoyo',        desc:'Dibuja un árbol. En las raíces escribe personas que te apoyan. En las ramas lo que te hace feliz.',reward:'wolf_companion',status:'pending',due:daysFromNow(-1)},
+    {id:'t3',icon:'🔥',title:'Diario de Logros',      desc:'Lista 3 cosas que lograste esta semana, por pequeñas que sean. ¡Cada victoria cuenta!',     reward:'axe',     status:'done',   due:daysFromNow(-3)},
+    {id:'t4',icon:'🌟',title:'Mis Superpoderes',      desc:'Escribe 5 cosas que te hacen único/a y especial. ¡Todos tenemos superpoderes!',             reward:'crystal', status:'pending',due:daysFromNow(7)},
+  ]
+};
+
+let activeItemId=null,uploadedImg=null,carIdx=0,tsX=0,tsDx=0,activeSlot=null;
+
+function daysFromNow(n){const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().split('T')[0];}
+function unlockedPets(p){return PETS.filter((_,i)=>p.tasksDone>=PETS[i].unlockAt).length;}
+function getLevel(done){let lvl=LEVELS[0],idx=1;for(let i=0;i<LEVELS.length;i++)if(done>=LEVELS[i].min){lvl=LEVELS[i];idx=i+1;}return{name:lvl.n,idx};}
+
+/* ══ PET SVGS ═════════════════════ */
+function svgBjorn(){return`<svg viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg" class="pet-svg-el" onclick="tapPet()">
+  <ellipse cx="130" cy="170" rx="65" ry="60" fill="#2d1f0a"/><ellipse cx="130" cy="168" rx="60" ry="55" fill="#3d2a10"/>
+  <path d="M95 145 Q130 155 165 145 L168 190 Q130 205 92 190 Z" fill="#1a1005" stroke="#c97c1a" stroke-width="1.5"/>
+  <line x1="130" y1="148" x2="130" y2="200" stroke="#c97c1a" stroke-width="1" opacity="0.5"/>
+  <ellipse cx="130" cy="100" rx="52" ry="48" fill="#3d2a10"/>
+  <path d="M78 98 Q78 55 130 52 Q182 55 182 98" fill="#1a1005" stroke="#c97c1a" stroke-width="2"/>
+  <path d="M78 90 Q55 65 60 42 Q70 55 82 75" fill="#c97c1a"/><path d="M182 90 Q205 65 200 42 Q190 55 178 75" fill="#c97c1a"/>
+  <rect x="76" y="95" width="108" height="12" rx="4" fill="#c97c1a" opacity="0.8"/><rect x="78" y="97" width="104" height="8" rx="3" fill="#a86a14"/>
+  <rect x="126" y="104" width="8" height="20" rx="4" fill="#1a1005"/>
+  <ellipse cx="108" cy="100" rx="13" ry="12" fill="#0d0800"/><ellipse cx="152" cy="100" rx="13" ry="12" fill="#0d0800"/>
+  <ellipse cx="108" cy="100" rx="9" ry="9" fill="#ff8c00"/><ellipse cx="152" cy="100" rx="9" ry="9" fill="#ff8c00"/>
+  <ellipse cx="108" cy="100" rx="5" ry="6" fill="#0d0800"/><ellipse cx="152" cy="100" rx="5" ry="6" fill="#0d0800"/>
+  <circle cx="111" cy="97" r="2.5" fill="white" opacity="0.9"/><circle cx="155" cy="97" r="2.5" fill="white" opacity="0.9"/>
+  <path d="M100 125 Q115 145 130 148 Q145 145 160 125" fill="#5a3a10"/>
+  <path d="M100 118 Q90 130 88 148 Q85 162 90 175" stroke="#5a3a10" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M160 118 Q170 130 172 148 Q175 162 170 175" stroke="#5a3a10" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <circle cx="90" cy="155" r="5" fill="#c97c1a"/><circle cx="170" cy="155" r="5" fill="#c97c1a"/>
+  <ellipse cx="80" cy="195" rx="22" ry="14" fill="#3d2a10"/><ellipse cx="180" cy="195" rx="22" ry="14" fill="#3d2a10"/>
+  <line x1="185" y1="170" x2="185" y2="215" stroke="#8a6030" stroke-width="5" stroke-linecap="round"/>
+  <path d="M170 175 Q155 185 170 195 L185 188 Z" fill="#c0c0c0"/><path d="M200 175 Q215 185 200 195 L185 188 Z" fill="#a0a0a0"/>
+  <ellipse cx="110" cy="225" rx="20" ry="13" fill="#2d1f0a"/><ellipse cx="150" cy="225" rx="20" ry="13" fill="#2d1f0a"/>
+  <text x="130" y="180" text-anchor="middle" font-size="14" fill="rgba(201,124,26,0.6)" font-family="serif">ᛒ</text>
+</svg>`;}
+
+function svgFreya(){return`<svg viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg" class="pet-svg-el" onclick="tapPet()">
+  <ellipse cx="130" cy="175" rx="58" ry="52" fill="#0a1a2e"/><ellipse cx="130" cy="173" rx="53" ry="47" fill="#0d2240"/>
+  <path d="M88 148 Q130 158 172 148 L175 192 Q130 208 85 192 Z" fill="#061828" stroke="#7ecfff" stroke-width="1"/>
+  <text x="130" y="185" text-anchor="middle" font-size="16" fill="rgba(126,207,255,0.35)" font-family="serif">❄</text>
+  <ellipse cx="130" cy="96" rx="48" ry="45" fill="#0d2240"/>
+  <path d="M85 88 Q85 62 130 58 Q175 62 175 88" fill="#061828" stroke="#7ecfff" stroke-width="1.5"/>
+  <polygon points="95,82 90,55 102,78" fill="#7ecfff" opacity="0.7"/><polygon points="130,80 130,50 138,78" fill="#b8e8ff" opacity="0.9"/><polygon points="165,82 170,55 158,78" fill="#7ecfff" opacity="0.7"/>
+  <path d="M84 95 Q70 120 72 155 Q74 175 80 188" stroke="#c8e8ff" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M176 95 Q190 120 188 155 Q186 175 180 188" stroke="#c8e8ff" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <circle cx="78" cy="165" r="5" fill="#7ecfff" opacity="0.7"/><circle cx="182" cy="165" r="5" fill="#7ecfff" opacity="0.7"/>
+  <ellipse cx="112" cy="97" rx="12" ry="11" fill="#030d1a"/><ellipse cx="148" cy="97" rx="12" ry="11" fill="#030d1a"/>
+  <ellipse cx="112" cy="97" rx="8" ry="8" fill="#7ecfff"/><ellipse cx="148" cy="97" rx="8" ry="8" fill="#7ecfff"/>
+  <ellipse cx="112" cy="97" rx="4" ry="5" fill="#030d1a"/><ellipse cx="148" cy="97" rx="4" ry="5" fill="#030d1a"/>
+  <circle cx="115" cy="94" r="2" fill="white" opacity="0.9"/><circle cx="151" cy="94" r="2" fill="white" opacity="0.9"/>
+  <ellipse cx="130" cy="109" rx="4" ry="2.5" fill="#7ecfff" opacity="0.4"/>
+  <path d="M116 118 Q130 128 144 118" stroke="#b8e8ff" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.7"/>
+  <line x1="72" y1="160" x2="72" y2="220" stroke="#4a7a9b" stroke-width="5" stroke-linecap="round"/>
+  <polygon points="72,155 65,168 79,168" fill="#7ecfff" opacity="0.8"/>
+  <ellipse cx="112" cy="225" rx="18" ry="12" fill="#0a1a2e"/><ellipse cx="148" cy="225" rx="18" ry="12" fill="#0a1a2e"/>
+</svg>`;}
+
+function svgOdin(){return`<svg viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg" class="pet-svg-el" onclick="tapPet()">
+  <ellipse cx="130" cy="175" rx="60" ry="55" fill="#1a0a2e"/><ellipse cx="130" cy="173" rx="55" ry="50" fill="#250f40"/>
+  <path d="M88 148 Q130 160 172 148 L175 195 Q130 212 85 195 Z" fill="#0f0520" stroke="#a855f7" stroke-width="1.5"/>
+  <text x="130" y="186" text-anchor="middle" font-size="15" fill="rgba(168,85,247,0.5)" font-family="serif">ᛟ</text>
+  <ellipse cx="130" cy="97" rx="50" ry="46" fill="#250f40"/>
+  <path d="M80 95 Q80 55 130 50 Q180 55 180 95" fill="#0f0520" stroke="#a855f7" stroke-width="2"/>
+  <path d="M80 88 Q58 62 62 38 Q74 54 84 76" fill="#7c3aed"/><path d="M180 88 Q202 62 198 38 Q186 54 176 76" fill="#7c3aed"/>
+  <rect x="78" y="93" width="104" height="11" rx="4" fill="#7c3aed" opacity="0.8"/>
+  <rect x="126" y="102" width="8" height="20" rx="3" fill="#0f0520"/>
+  <!-- single eye (Odin lost one) -->
+  <ellipse cx="120" cy="98" rx="14" ry="13" fill="#0a0515"/><ellipse cx="120" cy="98" rx="10" ry="10" fill="#a855f7"/><ellipse cx="120" cy="98" rx="5" ry="6" fill="#0a0515"/>
+  <circle cx="124" cy="95" r="2.5" fill="white" opacity="0.9"/>
+  <!-- eye patch -->
+  <ellipse cx="148" cy="98" rx="14" ry="12" fill="#1a0a2e" stroke="#7c3aed" stroke-width="1.5"/>
+  <line x1="140" y1="90" x2="156" y2="106" stroke="#a855f7" stroke-width="2" opacity="0.6"/>
+  <!-- beard -->
+  <path d="M98 125 Q113 148 130 151 Q147 148 162 125" fill="#3b1f6e"/>
+  <path d="M100 128 Q115 155 130 158 Q145 155 160 128" fill="#2a1450"/>
+  <!-- braids -->
+  <path d="M98 115 Q86 132 84 152 Q82 168 88 182" stroke="#3b1f6e" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M162 115 Q174 132 176 152 Q178 168 172 182" stroke="#3b1f6e" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <circle cx="88" cy="168" r="5" fill="#7c3aed"/><circle cx="172" cy="168" r="5" fill="#7c3aed"/>
+  <!-- spear Gungnir -->
+  <line x1="68" y1="155" x2="68" y2="225" stroke="#6b4e1a" stroke-width="4" stroke-linecap="round"/>
+  <polygon points="68,148 62,168 74,168" fill="#a855f7" opacity="0.9"/>
+  <ellipse cx="80" cy="198" rx="20" ry="12" fill="#250f40"/><ellipse cx="180" cy="198" rx="20" ry="12" fill="#250f40"/>
+  <ellipse cx="110" cy="228" rx="18" ry="11" fill="#1a0a2e"/><ellipse cx="150" cy="228" rx="18" ry="11" fill="#1a0a2e"/>
+  <!-- stars around -->
+  <circle cx="55" cy="80" r="2" fill="#a855f7" opacity="0.6"/><circle cx="205" cy="72" r="1.5" fill="#c084fc" opacity="0.5"/>
+  <circle cx="190" cy="55" r="1" fill="#a855f7" opacity="0.4"/>
+</svg>`;}
+
+function svgLoki(){return`<svg viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg" class="pet-svg-el" onclick="tapPet()">
+  <ellipse cx="130" cy="172" rx="58" ry="52" fill="#0d1a0a"/><ellipse cx="130" cy="170" rx="53" ry="47" fill="#122010"/>
+  <path d="M88 145 Q130 155 172 145 L175 190 Q130 206 85 190 Z" fill="#081408" stroke="#22c55e" stroke-width="1.2"/>
+  <text x="130" y="182" text-anchor="middle" font-size="15" fill="rgba(34,197,94,0.4)" font-family="serif">ᛚ</text>
+  <ellipse cx="130" cy="96" rx="50" ry="46" fill="#122010"/>
+  <!-- Horned helmet (Loki style - dramatic) -->
+  <path d="M82 93 Q82 55 130 50 Q178 55 178 93" fill="#081408" stroke="#22c55e" stroke-width="1.8"/>
+  <path d="M82 86 Q50 52 55 25 Q72 45 86 72" fill="#166534"/><path d="M178 86 Q210 52 205 25 Q188 45 174 72" fill="#166534"/>
+  <!-- horn tips -->
+  <circle cx="55" cy="24" r="5" fill="#22c55e" opacity="0.8"/><circle cx="205" cy="24" r="5" fill="#22c55e" opacity="0.8"/>
+  <rect x="80" y="90" width="100" height="11" rx="4" fill="#22c55e" opacity="0.7"/>
+  <rect x="126" y="100" width="8" height="18" rx="3" fill="#081408"/>
+  <!-- sly eyes (asymmetric smirk) -->
+  <ellipse cx="110" cy="97" rx="12" ry="11" fill="#040d04"/><ellipse cx="110" cy="97" rx="8" ry="8" fill="#22c55e"/>
+  <ellipse cx="110" cy="97" rx="4" ry="5" fill="#040d04"/><circle cx="113" cy="94" r="2" fill="white" opacity="0.9"/>
+  <ellipse cx="150" cy="96" rx="12" ry="10" fill="#040d04"/><ellipse cx="150" cy="96" rx="8" ry="7" fill="#22c55e"/>
+  <ellipse cx="150" cy="96" rx="4" ry="5" fill="#040d04"/><circle cx="153" cy="93" r="2" fill="white" opacity="0.9"/>
+  <!-- smirk -->
+  <path d="M112 118 Q125 124 140 116 Q145 122 130 130 Q115 128 108 122 Z" fill="#166534"/>
+  <path d="M113 120 Q127 132 141 119" stroke="#22c55e" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <!-- green hair -->
+  <path d="M85 90 Q68 108 66 135 Q64 158 70 175" stroke="#166534" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M175 90 Q192 108 194 135 Q196 158 190 175" stroke="#166534" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <!-- daggers -->
+  <line x1="195" y1="170" x2="200" y2="220" stroke="#5a6a5a" stroke-width="3" stroke-linecap="round"/>
+  <polygon points="196,164 191,176 201,176" fill="#22c55e" opacity="0.8"/>
+  <ellipse cx="80" cy="195" rx="21" ry="13" fill="#122010"/><ellipse cx="182" cy="195" rx="21" ry="13" fill="#122010"/>
+  <ellipse cx="110" cy="226" rx="19" ry="12" fill="#0d1a0a"/><ellipse cx="150" cy="226" rx="19" ry="12" fill="#0d1a0a"/>
+</svg>`;}
+
+function svgThor(){return`<svg viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg" class="pet-svg-el" onclick="tapPet()">
+  <ellipse cx="130" cy="175" rx="70" ry="58" fill="#1a0800"/><ellipse cx="130" cy="172" rx="66" ry="54" fill="#2a0f00"/>
+  <path d="M75 148 Q130 162 185 148 L188 195 Q130 215 72 195 Z" fill="#8b0000" stroke="#ff5e00" stroke-width="1.5" opacity="0.9"/>
+  <text x="130" y="188" text-anchor="middle" font-size="18" fill="rgba(255,94,0,0.5)" font-family="serif">ᚦ</text>
+  <ellipse cx="130" cy="95" rx="56" ry="52" fill="#2a0f00"/>
+  <path d="M76 100 Q76 52 130 48 Q184 52 184 100" fill="#1c1c1c" stroke="#ff5e00" stroke-width="2"/>
+  <path d="M76 92 Q45 70 50 45 Q65 58 80 80" fill="#8a8a8a"/><path d="M184 92 Q215 70 210 45 Q195 58 180 80" fill="#8a8a8a"/>
+  <path d="M78 91 Q52 74 57 53 Q67 62 80 80" fill="#c0c0c0" opacity="0.6"/><path d="M182 91 Q208 74 203 53 Q193 62 180 80" fill="#c0c0c0" opacity="0.6"/>
+  <rect x="74" y="97" width="112" height="13" rx="5" fill="#444" stroke="#ff5e00" stroke-width="1"/>
+  <rect x="126" y="107" width="8" height="22" rx="3" fill="#1c1c1c"/><rect x="118" y="107" width="24" height="6" rx="3" fill="#1c1c1c"/>
+  <ellipse cx="108" cy="100" rx="14" ry="13" fill="#0d0500"/><ellipse cx="152" cy="100" rx="14" ry="13" fill="#0d0500"/>
+  <ellipse cx="108" cy="100" rx="10" ry="10" fill="#ff5e00"/><ellipse cx="152" cy="100" rx="10" ry="10" fill="#ff5e00"/>
+  <ellipse cx="108" cy="100" rx="5" ry="6" fill="#0d0500"/><ellipse cx="152" cy="100" rx="5" ry="6" fill="#0d0500"/>
+  <circle cx="112" cy="96" r="2.8" fill="white" opacity="0.9"/><circle cx="156" cy="96" r="2.8" fill="white" opacity="0.9"/>
+  <path d="M94 128 Q112 152 130 155 Q148 152 166 128" fill="#8b4513"/>
+  <path d="M90 112 Q78 128 76 150 Q73 168 78 184" stroke="#8b4513" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <path d="M170 112 Q182 128 184 150 Q187 168 182 184" stroke="#8b4513" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <circle cx="79" cy="170" r="7" fill="#ff5e00" opacity="0.7"/><circle cx="181" cy="170" r="7" fill="#ff5e00" opacity="0.7"/>
+  <ellipse cx="74" cy="198" rx="26" ry="16" fill="#2a0f00"/><ellipse cx="186" cy="198" rx="26" ry="16" fill="#2a0f00"/>
+  <rect x="190" y="160" width="10" height="38" rx="5" fill="#6a6a6a" stroke="#c0c0c0" stroke-width="1"/>
+  <rect x="175" y="158" width="40" height="22" rx="6" fill="#8a8a8a" stroke="#e0e0e0" stroke-width="1.5"/>
+  <path d="M188 162 L196 170 L192 170 L200 180" stroke="#ff5e00" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <ellipse cx="108" cy="228" rx="22" ry="14" fill="#1a0800"/><ellipse cx="152" cy="228" rx="22" ry="14" fill="#1a0800"/>
+  <text x="52" y="130" font-size="14" fill="#ff5e00" opacity="0.5">⚡</text><text x="195" y="115" font-size="12" fill="#ff8c00" opacity="0.4">⚡</text>
+</svg>`;}
+
+function svgValkyria(){return`<svg viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg" class="pet-svg-el" onclick="tapPet()">
+  <ellipse cx="130" cy="175" rx="60" ry="54" fill="#0a0a1e"/><ellipse cx="130" cy="173" rx="55" ry="49" fill="#10103a"/>
+  <path d="M88 148 Q130 160 172 148 L175 195 Q130 212 85 195 Z" fill="#060625" stroke="#818cf8" stroke-width="1.5"/>
+  <!-- wings behind body -->
+  <path d="M62 130 Q30 100 38 60 Q60 90 75 125" fill="#312e81" opacity="0.8"/>
+  <path d="M198 130 Q230 100 222 60 Q200 90 185 125" fill="#312e81" opacity="0.8"/>
+  <path d="M64 128 Q36 102 43 68 Q62 94 76 123" fill="#4f46e5" opacity="0.6"/>
+  <path d="M196 128 Q224 102 217 68 Q198 94 184 123" fill="#4f46e5" opacity="0.6"/>
+  <text x="130" y="185" text-anchor="middle" font-size="15" fill="rgba(129,140,248,0.45)" font-family="serif">ᚹ</text>
+  <ellipse cx="130" cy="96" rx="50" ry="46" fill="#10103a"/>
+  <!-- winged helmet -->
+  <path d="M82 94 Q82 56 130 51 Q178 56 178 94" fill="#060625" stroke="#818cf8" stroke-width="1.8"/>
+  <path d="M82 87 Q54 62 58 38 Q72 56 85 78" fill="#4f46e5" opacity="0.8"/>
+  <path d="M178 87 Q206 62 202 38 Q188 56 175 78" fill="#4f46e5" opacity="0.8"/>
+  <path d="M83 86 Q60 68 64 48 Q74 62 86 78" fill="#818cf8" opacity="0.5"/>
+  <path d="M177 86 Q200 68 196 48 Q186 62 174 78" fill="#818cf8" opacity="0.5"/>
+  <rect x="80" y="91" width="100" height="11" rx="4" fill="#4f46e5" opacity="0.8"/>
+  <rect x="126" y="100" width="8" height="18" rx="3" fill="#060625"/>
+  <!-- silver eyes -->
+  <ellipse cx="112" cy="96" rx="12" ry="11" fill="#040420"/><ellipse cx="148" cy="96" rx="12" ry="11" fill="#040420"/>
+  <ellipse cx="112" cy="96" rx="8" ry="8" fill="#c7d2fe"/><ellipse cx="148" cy="96" rx="8" ry="8" fill="#c7d2fe"/>
+  <ellipse cx="112" cy="96" rx="4" ry="5" fill="#040420"/><ellipse cx="148" cy="96" rx="4" ry="5" fill="#040420"/>
+  <circle cx="115" cy="93" r="2" fill="white" opacity="0.9"/><circle cx="151" cy="93" r="2" fill="white" opacity="0.9"/>
+  <ellipse cx="130" cy="110" rx="4" ry="2.5" fill="#818cf8" opacity="0.5"/>
+  <path d="M116 120 Q130 130 144 120" stroke="#c7d2fe" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.7"/>
+  <!-- silver hair -->
+  <path d="M84 92 Q68 114 66 142 Q64 164 70 180" stroke="#e0e7ff" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M176 92 Q192 114 194 142 Q196 164 190 180" stroke="#e0e7ff" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <circle cx="70" cy="166" r="6" fill="#818cf8" opacity="0.7"/><circle cx="190" cy="166" r="6" fill="#818cf8" opacity="0.7"/>
+  <!-- spear -->
+  <line x1="68" y1="152" x2="68" y2="225" stroke="#6b5a1a" stroke-width="4" stroke-linecap="round"/>
+  <polygon points="68,145 62,162 74,162" fill="#c7d2fe" opacity="0.9"/>
+  <ellipse cx="80" cy="196" rx="21" ry="13" fill="#10103a"/><ellipse cx="182" cy="196" rx="21" ry="13" fill="#10103a"/>
+  <ellipse cx="110" cy="226" rx="19" ry="12" fill="#0a0a1e"/><ellipse cx="150" cy="226" rx="19" ry="12" fill="#0a0a1e"/>
+  <!-- stars -->
+  <circle cx="50" cy="88" r="2" fill="#818cf8" opacity="0.6"/><circle cx="210" cy="80" r="1.5" fill="#c7d2fe" opacity="0.5"/>
+  <circle cx="195" cy="60" r="1" fill="#818cf8" opacity="0.4"/>
+</svg>`;}
+
+/* ══ FIRE BG ══════════════════════ */
+(function(){
+  const fb=document.getElementById('fire-bg');
+  for(let i=0;i<6;i++){
+    const f=document.createElement('div');
+    f.style.cssText=`position:absolute;bottom:0;left:${10+i*15}%;width:${28+Math.random()*22}px;height:${55+Math.random()*65}px;background:linear-gradient(0deg,#ff5e00,#c97c1a,transparent);border-radius:50% 50% 0 0;opacity:0.06;animation:fire-flicker ${1+Math.random()*1.5}s ease-in-out ${Math.random()*2}s infinite alternate;`;
+    fb.appendChild(f);
+  }
+  const s=document.createElement('style');
+  s.textContent=`@keyframes fire-flicker{0%{transform:scaleX(1) scaleY(1)}100%{transform:scaleX(1.4) scaleY(1.3) skewX(6deg)}}`;
+  document.head.appendChild(s);
+})();
+
+/* ══ SPLASH init ═════════════════ */
+const splashTxts=['Forjando la armadura...','Invocando las runas...','Despertando guerreros...','Cargando el Valhalla...','¡Preparando el salón!'];
+window.addEventListener('load',()=>{
+  // runes
+  const runeChars='ᚨᚱᚷᛊᚦᛟᚾᛒᚢᛁᛗᚹ';
+  const runes=document.getElementById('login-runes');
+  for(let i=0;i<18;i++){
+    const r=document.createElement('div');r.className='rune-char';
+    r.textContent=runeChars[Math.floor(Math.random()*runeChars.length)];
+    r.style.left=(Math.random()*90+5)+'%';
+    r.style.animationDuration=(8+Math.random()*12)+'s';
+    r.style.animationDelay=(Math.random()*8)+'s';
+    runes.appendChild(r);
+  }
+});
+
+/* ══ LOGIN ════════════════════════ */
+let loginTab='login';
+function switchLoginTab(tab,btn){
+  loginTab=tab;
+  document.querySelectorAll('.login-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('login-form').style.display=tab==='login'?'block':'none';
+  document.getElementById('registro-form').style.display=tab==='registro'?'block':'none';
+  sndClick();
+}
+
+function doLogin(){
+  const email=document.getElementById('login-email').value.trim();
+  const pass=document.getElementById('login-pass').value;
+  // Extraer nombre del correo o usar lo que escribieron
+  const name = email ? email.split('@')[0] || 'Guerrero' : 'Guerrero';
+  currentUser={email,pass,name};
+  player.name=name;
+  sndLogin();
+  showGreeting();
+}
+
+function doRegister(){
+  const name=document.getElementById('reg-name').value.trim()||'Guerrero';
+  const email=document.getElementById('reg-email').value.trim();
+  const pass=document.getElementById('reg-pass').value;
+  currentUser={email,pass,name};
+  player.name=name;
+  sndLogin();
+  showGreeting();
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el=document.getElementById(id);
+  if(el){el.classList.add('active');}
+  // app-screen is not a .screen
+  document.getElementById('app-screen').classList.remove('active');
+}
+
+function showGreeting(){
+  showScreen('greeting-screen');
+  // stars
+  const stars=document.getElementById('scene-stars');
+  stars.innerHTML='';
+  for(let i=0;i<80;i++){
+    const s=document.createElement('div');s.className='star';
+    const sz=Math.random()*2.5+.5;
+    s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*70}%;left:${Math.random()*100}%;animation-duration:${2+Math.random()*4}s;animation-delay:${Math.random()*4}s`;
+    stars.appendChild(s);
+  }
+  // typewriter
+  const msgs=[
+    `¡Saludos, ${player.name}! 🪖 Soy BJÖRN, tu compañero en esta aventura. ¡Juntos conquistaremos cada misión!`,
+  ];
+  const msg=msgs[0];
+  const el=document.getElementById('bubble-text');
+  let i=0;
+  const cursor='<span class="bubble-cursor"></span>';
+  const iv=setInterval(()=>{
+    if(i<=msg.length){el.innerHTML=msg.slice(0,i)+cursor;i++;}
+    else{clearInterval(iv);el.innerHTML=msg;}
+  },34);
+}
+
+function enterApp(){
+  sndSuccess();
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('app-screen').classList.add('active');
+  document.getElementById('header-user').textContent=player.name;
+  buildCarousel();
+  renderAll();
+  checkDehydration();
+  setTimeout(()=>showToast('⚔️',`¡Bienvenido al Salón, ${player.name}!`,false),600);
+  setTimeout(checkPendingNotif,5000);
+}
+
+function doLogout(){
+  sndClick();
+  currentUser=null;
+  // reset player
+  player={name:'Guerrero',tasksDone:0,streak:0,hp:80,owned:[],equipped:{},currentPet:0,unlockedAchs:[],
+    activities:[
+      {id:'a1',icon:'📔',title:'Diario de Emociones',desc:'Escribe 3 emociones que sentiste hoy y dibuja una carita. Toma foto de tu diario.',reward:'helmet',status:'pending',due:daysFromNow(4)},
+      {id:'a2',icon:'🌊',title:'Respiración Vikinga',desc:'Practica 5 minutos de respiración profunda. Anota cómo te sentiste antes y después.',reward:'rune_necklace',status:'pending',due:daysFromNow(2)},
+      {id:'a3',icon:'🗺️',title:'Mapa de Fortalezas',desc:'Dibuja un mapa con 5 cosas que haces muy bien.',reward:'cape',status:'pending',due:daysFromNow(6)},
+      {id:'a4',icon:'🎨',title:'Arte Emocional',desc:'Dibuja cómo te sientes hoy usando colores.',reward:'wings',status:'pending',due:daysFromNow(3)},
+    ],
+    tasks:[
+      {id:'t1',icon:'✉️',title:'Carta a tu Yo Futuro',desc:'Escríbele una carta a ti mismo en 5 años.',reward:'crown',status:'pending',due:daysFromNow(5)},
+      {id:'t2',icon:'🌳',title:'Árbol de Apoyo',desc:'Dibuja un árbol. Raíces: personas que te apoyan. Ramas: lo que te hace feliz.',reward:'wolf_companion',status:'pending',due:daysFromNow(-1)},
+      {id:'t3',icon:'🔥',title:'Diario de Logros',desc:'Lista 3 cosas que lograste esta semana.',reward:'axe',status:'done',due:daysFromNow(-3)},
+      {id:'t4',icon:'🌟',title:'Mis Superpoderes',desc:'Escribe 5 cosas que te hacen único/a y especial.',reward:'crystal',status:'pending',due:daysFromNow(7)},
+    ]
+  };
+  document.getElementById('app-screen').classList.remove('active');
+  document.getElementById('login-email').value='';
+  document.getElementById('login-pass').value='';
+  document.getElementById('login-error').textContent='';
+  showScreen('login-screen');
+}
+
+/* ══ CAROUSEL ═════════════════════ */
+function buildCarousel(){
+  const track=document.getElementById('pet-track');
+  const dots=document.getElementById('carr-dots');
+  track.innerHTML='';dots.innerHTML='';
+  PETS.forEach((pet,i)=>{
+    const unlocked=player.tasksDone>=pet.unlockAt;
+    const slide=document.createElement('div');slide.className='pet-slide';
+    const wrap=document.createElement('div');wrap.className='pet-wrap';
+    wrap.innerHTML=pet.svg();
+    const al=document.createElement('div');al.className='pet-acc-layer';al.id='acl-'+i;
+    wrap.appendChild(al);
+    if(!unlocked){
+      const ov=document.createElement('div');ov.className='pet-locked-ov';
+      ov.innerHTML=`<div class="lk-ico">🔒</div><div class="lk-lbl">${pet.hint}</div>`;
+      wrap.appendChild(ov);
+    }
+    slide.appendChild(wrap);track.appendChild(slide);
+    const dot=document.createElement('button');dot.className='dot'+(i===0?' active':'');
+    dot.onclick=()=>goToSlide(i);dots.appendChild(dot);
+  });
+  goToSlide(carIdx);
+}
+
+function goToSlide(idx){
+  carIdx=Math.max(0,Math.min(idx,PETS.length-1));
+  const pet=PETS[carIdx];
+  const unlocked=player.tasksDone>=pet.unlockAt;
+  if(unlocked)player.currentPet=carIdx;
+  document.getElementById('pet-track').style.transform=`translateX(-${carIdx*100}%)`;
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===carIdx));
+  document.getElementById('pet-name-tag').textContent=pet.name;
+  document.getElementById('pet-type-tag').textContent=pet.type;
+  document.getElementById('pet-hint').textContent=unlocked?'':'🔒 '+pet.hint;
+  document.getElementById('arr-l').classList.toggle('disabled',carIdx===0);
+  document.getElementById('arr-r').classList.toggle('disabled',carIdx===PETS.length-1);
+  renderEquipped();
+  sndClick();
+}
+function carPrev(){if(carIdx>0)goToSlide(carIdx-1);}
+function carNext(){if(carIdx<PETS.length-1)goToSlide(carIdx+1);}
+function tsStart(e){tsX=e.touches[0].clientX;tsDx=0;}
+function tsMove(e){tsDx=e.touches[0].clientX-tsX;}
+function tsEnd(){if(tsDx<-40)carNext();else if(tsDx>40)carPrev();tsDx=0;}
+
+/* ══ EQUIP PICKER ═════════════════ */
+function openEquipPicker(){
+  sndClick();
+  // build slot tabs
+  const slotKeys=Object.keys(SLOTS);
+  activeSlot=slotKeys[0];
+  const tabsEl=document.getElementById('slot-tabs');
+  tabsEl.innerHTML=slotKeys.map(s=>`<button class="slot-tab${s===activeSlot?' active':''}" onclick="setSlotTab('${s}',this)">${SLOTS[s]}</button>`).join('');
+  renderEquipPickerGrid();
+  document.getElementById('equip-overlay').classList.add('open');
+}
+
+function setSlotTab(slot,btn){
+  activeSlot=slot;
+  document.querySelectorAll('.slot-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderEquipPickerGrid();
+  sndClick();
+}
+
+function renderEquipPickerGrid(){
+  const grid=document.getElementById('equip-picker-grid');
+  const slotItems=Object.entries(ACCESSORIES).filter(([,v])=>v.slot===activeSlot);
+  const equippedKey=player.equipped[activeSlot]||null;
+
+  let html=`<div class="ep-item none-option${!equippedKey?' equipped-cur':''}" onclick="unequipSlot()">
+    <span class="ep-icon">❌</span><div class="ep-name">Ninguno</div>
+    <div class="ep-status">${!equippedKey?'SELECCIONADO':''}</div></div>`;
+
+  html+=slotItems.map(([key,acc])=>{
+    const owned=player.owned.includes(key);
+    const equipped=equippedKey===key;
+    let cls=owned?(equipped?'owned equipped-cur':'owned'):'locked-ep';
+    let status=equipped?'EQUIPADO':owned?'TOCA PARA EQUIPAR':'🔒 BLOQUEADO';
+    let lk=!owned?'<div class="lk-ov">🔒</div>':'';
+    return `<div class="ep-item ${cls}" ${owned?`onclick="equipFromPicker('${key}')"`:''}>${lk}
+      <span class="ep-icon">${acc.icon}</span><div class="ep-name">${acc.name}</div>
+      <div class="ep-status">${status}</div></div>`;
+  }).join('');
+  grid.innerHTML=html;
+}
+
+function equipFromPicker(key){
+  sndEquip();sparks();
+  const acc=ACCESSORIES[key];
+  for(const[sl,k]of Object.entries(player.equipped))if(ACCESSORIES[k].slot===acc.slot)delete player.equipped[sl];
+  player.equipped[acc.slot]=key;
+  renderEquipPickerGrid();renderEquipped();renderArsenal();renderLogros();
+  showToast('✨',`¡${acc.icon} ${acc.name} equipado!`,false);
+}
+
+function unequipSlot(){
+  sndClick();
+  if(player.equipped[activeSlot]){delete player.equipped[activeSlot];}
+  renderEquipPickerGrid();renderEquipped();renderArsenal();renderLogros();
+  showToast('🎒','Accesorio quitado',false);
+}
+
+/* ══ RENDER ═══════════════════════ */
+function renderAll(){
+  updateStats();renderActivities();renderTasks();renderArsenal();renderLogros();renderEquipped();
+}
+
+function updateStats(){
+  document.getElementById('hp-fill').style.width=player.hp+'%';
+  document.getElementById('hp-val').textContent=player.hp;
+  document.getElementById('v-mis').textContent=player.tasksDone;
+  document.getElementById('v-acc').textContent=player.owned.length;
+  document.getElementById('v-str').textContent=player.streak;
+  const f=document.getElementById('hp-fill');
+  if(player.hp>60)f.style.background='linear-gradient(90deg,#c0392b,#ff5e00,#e8a825)';
+  else if(player.hp>30)f.style.background='linear-gradient(90deg,#c0392b,#e67e22)';
+  else f.style.background='linear-gradient(90deg,#8b0000,#c0392b)';
+  const ap=player.activities.filter(a=>a.status==='pending').length;
+  const tp=player.tasks.filter(t=>t.status==='pending').length;
+  const nb1=document.getElementById('nb-act'),nb2=document.getElementById('nb-task');
+  nb1.style.display=ap>0?'flex':'none';nb1.textContent=ap;
+  nb2.style.display=tp>0?'flex':'none';nb2.textContent=tp;
+}
+
+function renderItems(items,id){
+  const c=document.getElementById(id);
+  const today=new Date().toISOString().split('T')[0];
+  if(!items.length){c.innerHTML=`<div class="empty"><span class="empty-icon">🏔️</span>No hay misiones asignadas aún.</div>`;return;}
+  c.innerHTML=items.map(item=>{
+    const acc=ACCESSORIES[item.reward];
+    let st=item.status;if(st==='pending'&&item.due<today)st='late';
+    const bmap={pending:'badge-pending',done:'badge-done',late:'badge-late'};
+    const slbl={pending:'⏳ Pendiente',done:'✅ Completada',late:'🔥 ¡Atrasada!'};
+    return `<div class="card ${item.status==='done'?'done':''}" ${st!=='done'?`onclick="openUpload('${item.id}')"`:'style="cursor:default"'}>
+      <div class="card-row">
+        <div class="card-emb">${item.icon}</div>
+        <div class="card-body">
+          <div class="card-title">${item.title}</div>
+          <div class="card-desc">${item.desc}</div>
+          <div class="card-footer">
+            <span class="badge ${bmap[st]}">${slbl[st]}</span>
+            <span class="rw-hint">🎁 ${acc.icon} ${acc.name}</span>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function renderActivities(){renderItems(player.activities,'activities-list');}
+function renderTasks(){renderItems(player.tasks,'tasks-list');}
+
+function renderArsenal(){
+  const g=document.getElementById('arsenal-grid');
+  g.innerHTML=Object.entries(ACCESSORIES).map(([key,acc])=>{
+    const owned=player.owned.includes(key);
+    const equipped=Object.values(player.equipped).includes(key);
+    let cls='',status='',lock='';
+    if(equipped){cls='owned equipped';status='<div class="acc-stxt" style="color:var(--gold)">EQUIPADO</div>';}
+    else if(owned){cls='owned';status='<div class="acc-stxt" style="color:#5dde8a">TOCA PARA EQUIPAR</div>';}
+    else{cls='locked-a';lock='<div class="lk-ov2">🔒</div>';}
+    return `<div class="acc-item ${cls}" ${owned&&!equipped?`onclick="quickEquip('${key}')"`:''}>${lock}
+      <span class="acc-emoji">${acc.icon}</span>
+      <div class="acc-name">${acc.name}</div>${status}</div>`;
+  }).join('');
+}
+
+function quickEquip(key){
+  sndEquip();sparks();
+  const acc=ACCESSORIES[key];
+  for(const[sl,k]of Object.entries(player.equipped))if(ACCESSORIES[k].slot===acc.slot)delete player.equipped[sl];
+  player.equipped[acc.slot]=key;
+  renderArsenal();renderEquipped();renderLogros();
+  showToast('✨',`¡${acc.icon} ${acc.name} equipado!`,false);
+}
+
+function renderEquipped(){
+  PETS.forEach((_,i)=>{
+    const layer=document.getElementById('acl-'+i);if(!layer)return;
+    if(i!==player.currentPet){layer.innerHTML='';return;}
+    layer.innerHTML=Object.entries(player.equipped).map(([,key])=>{
+      const acc=ACCESSORIES[key];const p=acc.pos;
+      const style=Object.entries(p).map(([k,v])=>`${k.replace(/([A-Z])/g,m=>'-'+m.toLowerCase())}:${v}`).join(';');
+      return `<div class="pet-acc" style="${style}">${acc.icon}</div>`;
+    }).join('');
+  });
+}
+
+function renderLogros(){
+  const total=ACHIEVEMENTS.length;
+  const done=ACHIEVEMENTS.filter(a=>a.req(player)||player.unlockedAchs.includes(a.id)).length;
+  const pct=Math.round((done/total)*100);
+  const LNAMES=['Aprendiz del Norte','Explorador Vikingo','Guerrero Rúnico','Jarl de la Mente','Leyenda de Valhalla'];
+  const li=Math.min(Math.floor(done/(total/LNAMES.length)),LNAMES.length-1);
+  document.getElementById('lh-title').textContent=LNAMES[li];
+  document.getElementById('lh-sub').textContent=`${done} / ${total} logros desbloqueados`;
+  document.getElementById('lh-fill').style.width=pct+'%';
+  const showcase=document.getElementById('acc-showcase'),row=document.getElementById('acs-row');
+  if(player.owned.length>0){
+    showcase.style.display='block';
+    row.innerHTML=player.owned.map(key=>{
+      const acc=ACCESSORIES[key];const isEq=Object.values(player.equipped).includes(key);
+      return `<div class="acc-pill ${isEq?'eq-pill':''}" onclick="quickEquip('${key}');renderLogros();">
+        ${acc.icon}<span class="acc-pill-name">${acc.name}</span></div>`;
+    }).join('');
+  }else showcase.style.display='none';
+  document.getElementById('logros-grid').innerHTML=ACHIEVEMENTS.map(ach=>{
+    const unlocked=ach.req(player)||player.unlockedAchs.includes(ach.id);
+    const acc=ACCESSORIES[ach.reward];
+    return `<div class="logro-card ${unlocked?'unlocked':'locked-l'}">
+      ${unlocked?'<div class="unlocked-stamp">✓ LOGRADO</div>':''}
+      <div class="lgr-icon">${ach.icon}${!unlocked?'<div class="lk-sm">🔒</div>':''}</div>
+      <div class="lgr-name">${ach.name}</div><div class="lgr-desc">${ach.desc}</div>
+      <div class="lgr-rw">🎁 ${acc.icon} ${acc.name}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ══ UPLOAD ════════════════════════ */
+function openUpload(id){
+  sndClick();
+  const all=[...player.activities,...player.tasks];
+  const item=all.find(i=>i.id===id);if(!item||item.status==='done')return;
+  activeItemId=id;uploadedImg=null;
+  document.getElementById('upload-preview').style.display='none';
+  document.getElementById('file-input').value='';
+  document.getElementById('modal-ttl').textContent=item.title;
+  document.getElementById('modal-sub').textContent=item.desc;
+  document.getElementById('upload-overlay').classList.add('open');
+}
+
+function previewImg(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{const img=document.getElementById('upload-preview');img.src=e.target.result;img.style.display='block';uploadedImg=e.target.result;};
+  reader.readAsDataURL(file);
+}
+
+function submitMission(){
+  const all=[...player.activities,...player.tasks];
+  const item=all.find(i=>i.id===activeItemId);if(!item)return;
+  item.status='done';player.tasksDone++;player.streak++;player.hp=Math.min(player.hp+12,100);
+  const rk=item.reward;let isNew=false;
+  if(!player.owned.includes(rk)){player.owned.push(rk);isNew=true;}
+  // check achievements
+  ACHIEVEMENTS.forEach(ach=>{
+    if(!player.unlockedAchs.includes(ach.id)&&ach.req(player)){
+      player.unlockedAchs.push(ach.id);
+      setTimeout(()=>{sndUnlock();showToast('🏆',`¡Logro: ${ach.name}!`,false);},900);
+    }
+  });
+  // check new pets unlock
+  PETS.forEach((pet,i)=>{
+    if(i>0&&player.tasksDone===pet.unlockAt){
+      setTimeout(()=>{sndUnlock();showToast('🐺',`¡${pet.name} desbloqueado! ¡Desliza para verlo!`,false);buildCarousel();},1600);
+    }
+  });
+  closeOverlay('upload-overlay');
+  sndSuccess();sparks();
+  if(isNew){const acc=ACCESSORIES[rk];setTimeout(()=>{sndReward();showReward(acc);},400);}
+  else showToast('⚔️','¡BJÖRN está orgulloso de ti!',false);
+  renderAll();checkDehydration();
+}
+
+function showReward(acc){
+  document.getElementById('rwd-icon').textContent=acc.icon;
+  document.getElementById('rwd-name').textContent=acc.name;
+  const p=document.getElementById('reward-popup');p.classList.add('show');sparks();
+  setTimeout(()=>p.classList.remove('show'),2800);
+}
+
+/* ══ DEHYDRATION ══════════════════ */
+function checkDehydration(){
+  const today=new Date().toISOString().split('T')[0];
+  const all=[...player.activities,...player.tasks];
+  const overdue=all.some(i=>i.status==='pending'&&i.due<today);
+  const bar=document.getElementById('dehy-bar');
+  if(overdue){
+    bar.classList.add('show');player.hp=Math.max(player.hp-15,10);updateStats();
+    document.querySelectorAll('.pet-svg-el').forEach(s=>s.style.filter='drop-shadow(0 0 20px rgba(255,50,50,.4)) saturate(0.35)');
+    sndWarn();
+  }else{
+    bar.classList.remove('show');
+    document.querySelectorAll('.pet-svg-el').forEach(s=>s.style.filter='');
+  }
+}
+
+function checkPendingNotif(){
+  const today=new Date().toISOString().split('T')[0];
+  const all=[...player.activities,...player.tasks];
+  const soon=all.filter(i=>i.status==='pending'&&i.due>today&&i.due<=daysFromNow(2));
+  if(soon.length>0){sndWarn();showToast('⚡',`"${soon[0].title}" vence pronto!`,false);}
+  else if(all.some(i=>i.status==='pending')){showToast('💛','¡No olvides tus misiones!',false);}
+}
+
+/* ══ PET TAP ══════════════════════ */
+function tapPet(){
+  sndTap();sparks();
+  const pet=PETS[carIdx];
+  const unlocked=player.tasksDone>=pet.unlockAt;
+  if(!unlocked){showToast('🔒',pet.hint,false);return;}
+  const phrase=pet.phrases[Math.floor(Math.random()*pet.phrases.length)];
+  const icons={bjorn:'⚔️',freya:'❄️',odin:'🌌',loki:'🃏',thor:'⚡',valkyrie:'🦅'};
+  showToast(icons[pet.id]||'🐺',phrase,false);
+}
+
+/* ══ NAVIGATION ═══════════════════ */
+function switchTab(name,btn){
+  sndClick();
+  document.querySelectorAll('.tab-page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  btn.classList.add('active');
+  if(name==='logros')renderLogros();
+}
+
+/* ══ OVERLAYS ═════════════════════ */
+function closeOverlay(id){document.getElementById(id).classList.remove('open');}
+function overlayClick(e,id){if(e.target===document.getElementById(id))closeOverlay(id);}
+
+/* ══ SPARKS / TOAST ═══════════════ */
+function sparks(){
+  const c=document.getElementById('particles');
+  const emojis=['⭐','✨','💫','🔥','⚡','🌟','🪙','🏆','⚔️','🛡️'];
+  for(let i=0;i<13;i++){
+    setTimeout(()=>{
+      const p=document.createElement('div');p.className='spark';
+      p.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+      p.style.left=(15+Math.random()*70)+'vw';
+      p.style.top=(20+Math.random()*50)+'vh';
+      p.style.animationDelay=(Math.random()*.35)+'s';
+      c.appendChild(p);setTimeout(()=>p.remove(),1800);
+    },i*55);
+  }
+}
+let toastTimer;
+function showToast(icon,text,danger){
+  const t=document.getElementById('toast');
+  t.innerHTML=`${icon} ${text}`;
+  t.classList.toggle('danger',danger);t.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),3500);
+}
+</script>
+</body>
+</html>
